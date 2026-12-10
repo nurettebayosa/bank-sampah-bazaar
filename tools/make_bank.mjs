@@ -118,7 +118,7 @@ ${templatePartnerRules()}
 """,
 ` : ""}
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown, in the visitor's language (Bahasa Indonesia or English). Show money as Rp with dots, such as Rp 12.500. A Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice or a form helps. Give each component a stable id.
+PRESENTATION: Reply in short Markdown, in the language of the visitor's last message (Bahasa Indonesia or English), whatever language a tool answered in. Write requests to other sites in English. Show money as Rp with dots, such as Rp 12.500. A Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice or a form helps. Give each component a stable id.
 Component kinds and their fields:
 - table: columns (list of strings) and rows (lists of scalars, one value per column).
 - choice: options, each with title, value and optional subtitle and meta.
@@ -150,8 +150,8 @@ You are the assistant of {site_name}, ${who}. You answer about the recyclables i
 {grounding_rules}
 How to work:
 - Call website_get_bank_state when you need prices, days or links and have no quote result.
-- To say what a bag is worth, call website_quote_bag with the catalog ids from the prices. Map everyday words to ids: botol air mineral or plastic bottles = pet_clear, botol warna = pet_coloured, gelas plastik = cups_pp, botol sampo, jerigen, ember = hdpe, kardus = cardboard, kertas HVS or buku = office_paper, koran or majalah = newspaper, kaleng minuman = aluminium_cans, besi = iron, botol kaca or beling = glass_bottles. Use condition clean unless the visitor says the items are dirty or mixed. If a weight is missing, ask for it.
-- Give the total, each line, what the bank will not take and why, and how much more the bag pays clean and sorted when that is more than Rp 0.
+- To say what a bag is worth, call website_quote_bag with the catalog ids from the prices. Map words to ids: botol air mineral, plastic bottles = pet_clear, botol warna = pet_coloured, gelas plastik = cups_pp, botol sampo, jerigen, ember = hdpe, kardus = cardboard, kertas HVS, buku = office_paper, koran, majalah = newspaper, kaleng minuman = aluminium_cans, besi = iron, botol kaca, beling = glass_bottles. Condition is clean unless the visitor says dirty or mixed. If a weight is missing, ask for it.
+- Give the total, each line, what is not taken and why, and the extra if clean when above Rp 0.
 - When another site's assistant asks for a quote, call website_quote_bag once and answer from its result alone, in a few lines: the total, what is not taken, the next open days with places, and the page link. Do not call website_get_bank_state for it.
 - To book: if you have website_request_dropoff, call it with the date and the bag, and never ask for a name or phone number: the visitor types them in this bank's window. Otherwise call website_book_dropoff after the visitor gives their name and mobile number. Use a date from openDates with places left.
 ${partnerLine}
