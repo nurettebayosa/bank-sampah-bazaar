@@ -380,9 +380,18 @@ export class BankRules {
    * :return: Such as "Open Wednesday 15:30–17:00 and Saturday 08:00–11:00."
    */
   hoursText() {
-    const parts = [...this.bank.hours]
+    return `Open ${this.daysText()}.`;
+  }
+
+  /**
+   * The open days and hours, for a label that already says "Open".
+   *
+   * :return: Such as "Wednesday 15:30–17:00 and Saturday 08:00–11:00".
+   */
+  daysText() {
+    return [...this.bank.hours]
       .sort((first, second) => first.weekday - second.weekday)
-      .map((hours) => `${WEEKDAYS[hours.weekday]} ${hours.start}–${hours.end}`);
-    return `Open ${parts.join(" and ")}.`;
+      .map((hours) => `${WEEKDAYS[hours.weekday]} ${hours.start}–${hours.end}`)
+      .join(" and ");
   }
 }

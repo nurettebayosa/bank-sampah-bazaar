@@ -194,7 +194,7 @@ export class BankPage {
     this.text("#bank-name", BANK.name);
     this.text("#bank-area", BANK.area);
     this.text("#bank-tagline", BANK.tagline);
-    this.text("#bank-hours", this.rules.hoursText());
+    this.text("#bank-hours", this.rules.daysText());
     this.text("#bank-payout", BANK.payout);
     this.text("#prices-updated", `Prices updated ${BANK.pricesUpdated}. Today is ${this.rules.today()}.`);
     this.text("#bag-title", WORDS.bagTitle);
