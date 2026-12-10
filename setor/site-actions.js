@@ -91,13 +91,14 @@ class SiteActions {
             items: {
               type: "object",
               additionalProperties: false,
-              required: ["bank", "total", "notTaken", "nextOpen"],
+              required: ["bank", "total", "notTaken"],
               properties: {
                 bank: { type: "string", enum: SetorPage.bankIds(), description: "Waste bank id from website_get_bag_state." },
                 total: { type: "integer", minimum: 0, maximum: 100000000, description: "The bank's total for the bag in whole rupiah, as it gave it." },
                 notTaken: { type: "array", maxItems: 10, items: { type: "string", enum: catalogIds() }, description: "Ids of the kinds from this bag the bank said it will not take. Empty when it takes the whole bag." },
-                nextOpen: { type: "string", maxLength: 60, description: "The first of its nextOpenDays with places, in English, such as Sat 12 Dec 08:00–11:00. Empty if it gave none." },
-                nextOpenDate: { type: "string", format: "date", description: "That day's date, YYYY-MM-DD. Leave out if it gave none." },
+                nextOpenDate: { type: "string", format: "date", description: "The date of the first of its nextOpenDays, copied as given. Leave out if it gave none." },
+                opens: { type: "string", maxLength: 5, description: "That day's opens time, HH:MM, copied as given." },
+                closes: { type: "string", maxLength: 5, description: "That day's closes time, HH:MM, copied as given." },
               },
             },
           },

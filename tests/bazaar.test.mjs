@@ -189,15 +189,18 @@ test("Setor keeps only the bag's kinds in a comparison and sorts best first", as
   const page = new SetorPage(null, new BagStore(null));
   assert.equal(page.setBag([{ id: "pet_clear", kg: 3, condition: "clean" }, { id: "cardboard", kg: 2, condition: "mixed" }]).ok, true);
   const result = page.showComparison([
-    { bank: "melati", total: 30400, notTaken: ["glass_bottles"], nextOpen: "Sat 12 Dec 08:00–11:00" },
-    { bank: "lestari", total: 37000, notTaken: ["cardboard"], nextOpen: "" },
+    { bank: "melati", total: 30400, notTaken: ["glass_bottles"], nextOpenDate: "2026-12-12", opens: "08:00", closes: "11:00" },
+    { bank: "lestari", total: 37000, notTaken: ["cardboard"] },
   ]);
   assert.equal(result.ok, true);
   assert.deepEqual(result.comparison.rows.map((row) => row.bank), ["lestari", "melati"]);
   assert.equal(result.comparison.rows[1].notTaken, "", "A kind the visitor does not have must not show as refused.");
   assert.equal(result.comparison.rows[0].notTaken, "Cardboard");
-  assert.equal(page.showComparison([{ bank: "nowhere", total: 1, notTaken: [], nextOpen: "" }]).ok, false);
-  assert.equal(page.showComparison([{ bank: "melati", total: 1.5, notTaken: [], nextOpen: "" }]).ok, false);
+  assert.equal(result.comparison.rows[1].nextOpen, "Sat 12 Dec 08:00–11:00", "Setor writes the day and hours from the bank's fields.");
+  assert.equal(result.comparison.rows[0].nextOpen, "");
+  assert.equal(page.showComparison([{ bank: "melati", total: 1, notTaken: [], nextOpenDate: "2026-12-12", opens: "8am", closes: "11:00" }]).ok, false);
+  assert.equal(page.showComparison([{ bank: "nowhere", total: 1, notTaken: [] }]).ok, false);
+  assert.equal(page.showComparison([{ bank: "melati", total: 1.5, notTaken: [] }]).ok, false);
 });
 
 test("Setor saves only real-looking booking codes, once", async () => {
@@ -285,8 +288,8 @@ test("Setor keeps the terms on the page and judges the offers on show again", as
   const page = new SetorPage(null, new BagStore(null));
   page.setBag([{ id: "cardboard", kg: 5, condition: "mixed" }]);
   page.showComparison([
-    { bank: "lestari", total: 35000, notTaken: [], nextOpen: "Sat 12 Dec 13:00–16:00", nextOpenDate: "2026-12-12" },
-    { bank: "berkah", total: 33000, notTaken: [], nextOpen: "Sun 13 Dec 07:00–10:00", nextOpenDate: "2026-12-13" },
+    { bank: "lestari", total: 35000, notTaken: [], nextOpenDate: "2026-12-12", opens: "13:00", closes: "16:00" },
+    { bank: "berkah", total: 33000, notTaken: [], nextOpenDate: "2026-12-13", opens: "07:00", closes: "10:00" },
   ]);
   assert.equal(page.getState().comparison.best, "lestari");
   const result = page.setTerms({ maxKm: 1.5 });
@@ -295,6 +298,6 @@ test("Setor keeps the terms on the page and judges the offers on show again", as
   assert.equal(page.getState().termsText, "within 1.5 km");
   assert.equal(page.setTerms({ maxKm: -2 }).ok, false);
   assert.equal(page.getState().terms.maxKm, 1.5, "A refused change keeps the old terms.");
-  assert.equal(page.showComparison([{ bank: "berkah", total: 1, notTaken: [], nextOpen: "", nextOpenDate: "13-12-2026" }]).ok, false);
+  assert.equal(page.showComparison([{ bank: "berkah", total: 1, notTaken: [], nextOpenDate: "13-12-2026" }]).ok, false);
   assert.equal(page.setTerms({}).comparison.best, "lestari");
 });

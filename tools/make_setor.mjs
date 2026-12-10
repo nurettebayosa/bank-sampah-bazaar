@@ -161,7 +161,7 @@ How to work:
 - To compare, call all three bank tools in one step, once each:
 ${askLines}
   Ask with ids and weights, such as: "Quote: pet_clear 3kg clean, cardboard 2kg mixed."
-- Then call website_show_comparison with each bank that answered: its total in whole rupiah, the ids it will not take, its next open day and that date. Then give the verdict it returns in 2 to 4 short lines, and one tip if cleaning pays more.
+- Then call website_show_comparison with each bank that answered: its total in whole rupiah, the ids it will not take, and its first open day's date, opens, closes. Then give its verdict in 2 to 4 short lines, and one tip if cleaning pays more.
 - Each bank can be asked once per message: to compare and book, compare, ask "Shall I book it at <bank> on <day>?", and book in the next message.
 - To book, ask the bank the visitor picked, once, to book the bag on a date it gave, such as: "Book drop-off 2026-12-12: pet_clear 3kg clean." When it returns a code, call website_save_dropoff with it and tell the visitor the code, day and hours. No code means no booking: say so. If a bank was skipped, say so; never guess its total.
 - Always end your turn with a short reply to the visitor.

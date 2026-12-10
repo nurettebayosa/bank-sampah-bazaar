@@ -112,7 +112,7 @@ export class SetorPage {
   /**
    * Show a comparison of the waste banks for the bag, as their assistants reported it.
    *
-   * :param rows: A list of {bank, total, notTaken, nextOpen, nextOpenDate}.
+   * :param rows: A list of {bank, total, notTaken, nextOpenDate, opens, closes}.
    * :return: {ok: true, comparison} or {ok: false, reason}.
    */
   showComparison(rows) {
@@ -137,6 +137,10 @@ export class SetorPage {
       if (nextOpenDate && !/^\d{4}-\d{2}-\d{2}$/.test(nextOpenDate)) {
         return { ok: false, reason: `Give ${bank.name}'s next open day as YYYY-MM-DD, or leave it out.` };
       }
+      const hours = [row.opens, row.closes].map((time) => (time ? String(time) : ""));
+      if (hours.some((time) => time && !/^\d{2}:\d{2}$/.test(time))) {
+        return { ok: false, reason: `Give ${bank.name}'s opening hours as HH:MM, as it gave them.` };
+      }
       clean.push({
         bank: row.bank,
         name: bank.name,
@@ -150,7 +154,8 @@ export class SetorPage {
           .filter((id) => this.store.items.some((item) => item.id === id))
           .map((id) => kindOf(id).name)
           .join(", "),
-        nextOpen: String(row.nextOpen ?? "").slice(0, 60),
+        // Written here from the bank's own fields, not composed by the assistant.
+        nextOpen: nextOpenDate ? `${shortDate(nextOpenDate)}${hours[0] && hours[1] ? ` ${hours[0]}–${hours[1]}` : ""}` : "",
         nextOpenDate,
       });
     }

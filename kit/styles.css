@@ -297,11 +297,11 @@ tr.best td.num:first-of-type { font-family: var(--display); font-weight: 800; fo
 .setor-left { display: grid; gap: var(--s5); min-width: 0; }
 .setor-chat { padding: var(--s5); background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 0; min-width: 0; }
 .setor-chat .assistant-panels { grid-template-columns: minmax(0, 1fr); }
-/* One column: the chat first, then where it pays, then the bag form, so a phone reaches
-   the assistant and its answer without scrolling past ten rows of inputs. */
+/* Where it pays comes before the bag form on every screen: the answer matters more than
+   the inputs, which the assistant usually fills in. On one column the chat comes first. */
+.setor-left > :nth-child(2) { order: -1; }
 @media (max-width: 999.98px) {
   .setor-chat { order: -1; }
-  .setor-left > :nth-child(2) { order: -1; }
 }
 @media (min-width: 1000px) {
   .setor-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }

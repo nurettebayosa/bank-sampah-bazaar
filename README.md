@@ -28,17 +28,19 @@ A central app that collects every bank's prices would fix the lookup, but it wou
 2. For each waste bank it shows a **consent card** with the exact question it will send. Nothing leaves until you allow it.
 3. **Each bank's own agent** prices the bag with that bank's rules: its prices, its lower rate for mixed loads, kinds it refuses, minimum weights. It also gives its next open days with places left.
 4. Setor puts the answers on the page as receipts, best first, with a **Pays most** stamp and the difference in rupiah.
-5. You say which bank to book. Setor asks that bank, the bank opens **its own booking window**, and you type your name and number there. Setor's chat gets the booking code, never your details.
-6. A neighbourhood bank's agent can in turn ask the **main waste bank (induk)** what it pays: one agent web calling another, two levels deep.
+5. **Your terms.** Say *"I'm walking, nothing over 1.5 km, and I need it done by Sunday"* and Setor keeps those terms on the page. Plain code on Setor's page (an arbiter, not the AI) checks every offer against them. It marks the best offer that fits, and says why the others miss: *"Lestari pays more, but it is 2.3 km away."* The terms never leave the page, so no bank can pitch its offer to your floor.
+6. You say which bank to book. Setor asks that bank, the bank opens **its own booking window**, and you type your name and number there. Setor's chat gets the booking code, never your details.
+7. A neighbourhood bank's agent can in turn ask the **main waste bank (induk)** what it pays: one agent web calling another, two levels deep.
 
-Every agent reports what really happened. A declined card, a bank that did not answer or a booking window that was closed is reported as such, never as a success.
+Agents talk; code decides. Prices come from each bank's code, the choice from Setor's arbiter, and the AI relays both. Every agent reports what really happened. A declined card, a bank that did not answer or a booking window that was closed is reported as such, never as a success.
 
 ## How it uses the Open Agentic Web
 
 | Piece | Where |
 |---|---|
 | Each site publishes `agent-manifest.json` and a Neuro SAN network (`.hocon`) at its own origin | `tools/make_bank.mjs`, `tools/make_setor.mjs` |
-| Page actions as `website_*` tools: read (`get_bank_state`, `quote_bag`, `get_bag_state`) and write (`set_bag`, `show_comparison`, `save_dropoff`) | `kit/site-actions.js`, `setor/site-actions.js` |
+| Page actions as `website_*` tools: read (`get_bank_state`, `quote_bag`, `get_bag_state`) and write (`set_bag`, `set_terms`, `show_comparison`, `save_dropoff`) | `kit/site-actions.js`, `setor/site-actions.js` |
+| A deterministic arbiter for the resident's private terms | `setor/js/arbiter.js` |
 | An irreversible action with its own confirmation dialog on the bank's page (`book_dropoff`) | `kit/site.js` |
 | Bridge actions other sites may call: public reads open to `*`, the booking window open to Setor's origin only | `kit/bridge/bridge-actions.js`, `kit/bridge/dropoff-window.js` |
 | The booking window collects name and phone itself, so no agent ever sees them | `kit/bridge/dropoff-window.js` |
@@ -91,12 +93,12 @@ Open http://127.0.0.1:8090.
 sh tools/build_all.sh local && node --test tests/bazaar.test.mjs
 ```
 
-The 14 tests cover:
+The 17 tests cover:
 - the official network check on all five networks;
 - each bank's pricing, mixed rates, refusals and minimums;
 - open days and holidays, and booking refusals;
 - the bridge's callers and the booking window's fields;
-- Setor's comparison (it keeps only kinds from the bag);
+- Setor's comparison (it keeps only kinds from the bag) and the arbiter's verdicts;
 - the model proxy's origin check and schema cleaning;
 - a scan for keys in the repository.
 
