@@ -13,7 +13,7 @@
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 // The models the network may name, best first. When one is overloaded (503) or out of
 // quota (429), the proxy tries the next, so a busy hour does not break the chat.
-const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.1-flash-lite"];
 // Gemini 3 asks for each tool call's thought signature back in later turns. The browser
 // runtime does not keep it, so the proxy sends the value Google documents for history
 // that has no signature.
@@ -23,9 +23,10 @@ const MAX_TOKENS = 4096;
 const WINDOW_MS = 10 * 60 * 1000;
 const PER_WINDOW = 240;
 const hits = new Map();
-// Models that just answered 503 or 429 are skipped for a minute (per instance), so a
-// busy model does not cost every request a wasted round trip.
-const COOLDOWN_MS = 60 * 1000;
+// Models that just failed are skipped for a while (per instance), so a busy model does
+// not cost every request a wasted round trip: a 429 means its free quota is used up, which
+// lasts longer than a 503 spike.
+const COOLDOWN_MS = { 429: 15 * 60 * 1000, default: 60 * 1000 };
 const busyUntil = new Map();
 
 // JSON Schema keywords Gemini's OpenAI-compatible endpoint accepts in tool parameters.
@@ -202,7 +203,7 @@ export async function handle(request, env, ip = "unknown") {
     if (![429, 500, 503, 404].includes(upstream.status)) {
       break;
     }
-    busyUntil.set(model, Date.now() + COOLDOWN_MS);
+    busyUntil.set(model, Date.now() + (COOLDOWN_MS[upstream.status] ?? COOLDOWN_MS.default));
     console.error("upstream", model, upstream.status, "trying the next model");
     await upstream.body?.cancel();
   }

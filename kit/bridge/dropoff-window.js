@@ -148,6 +148,14 @@ export class DropoffWindow {
     sheet.rel = "stylesheet";
     sheet.href = new URL("../styles.css", import.meta.url).href;
     document.head.append(sheet);
+    // The shared bridge page has no viewport tag; without one a phone lays the window
+    // out 980px wide and shrinks it.
+    if (!document.querySelector('meta[name="viewport"]')) {
+      const viewport = document.createElement("meta");
+      viewport.name = "viewport";
+      viewport.content = "width=device-width, initial-scale=1";
+      document.head.append(viewport);
+    }
     document.documentElement.style.setProperty("--brand", BANK.theme);
     document.body.classList.add("window-page");
   }
