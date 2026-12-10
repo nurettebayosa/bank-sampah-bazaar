@@ -165,7 +165,7 @@ export async function handle(request, env, ip = "unknown") {
     return fail(503, "The site's free model is not set up. Add your own key in AI model settings.", origin, env);
   }
   if (overLimit(ip)) {
-    return fail(429, "Too many messages from your network for the site's free model. Wait a few minutes, or add your own key in AI model settings.", origin, env);
+    return fail(429, "Too many messages from your network for the site's free model. Wait a few minutes, or connect Otari or add your own key in AI model settings.", origin, env);
   }
   const text = await request.text();
   if (text.length > MAX_BODY) {
@@ -211,7 +211,7 @@ export async function handle(request, env, ip = "unknown") {
   if (!upstream.ok) {
     const detail = await upstream.text();
     const message = [429, 503].includes(upstream.status)
-      ? "The site's free models are all busy right now. Try again in a minute, or add your own key in AI model settings."
+      ? "The site's free models are all busy right now. Try again in a minute, or connect Otari or add your own key in AI model settings."
       : `The model provider answered ${upstream.status}.`;
     console.error("upstream", upstream.status, detail.slice(0, 500));
     return fail(upstream.status === 429 ? 429 : 502, message, origin, env);
