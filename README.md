@@ -1,0 +1,122 @@
+# Bank Sampah Bazaar
+
+Five small websites, each with its own agent, that let a household find out where its bag of sorted recyclables pays the most, then book the drop-off. Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+
+**Try it:** https://bazaar-setor.vercel.app. No key or sign-up: the site pays for the model.
+
+Say something like *"I have 3 kg of water bottles, 2 kg of cardboard and a bag of drink cans. Where do they pay the most?"*, or the same in Bahasa Indonesia.
+
+| Site | What it is | Its agent network |
+|---|---|---|
+| [Setor](https://bazaar-setor.vercel.app) | The resident's side: your bag, where it pays, your drop-offs | [`setor_bazaar`](https://bazaar-setor.vercel.app/setor_bazaar.hocon) |
+| [Bank Sampah Melati](https://bazaar-melati.vercel.app) | Neighbourhood waste bank, RW 03 | [`bank_sampah_melati`](https://bazaar-melati.vercel.app/bank_sampah_melati.hocon) |
+| [Bank Sampah Berkah](https://bazaar-berkah.vercel.app) | Neighbourhood waste bank, RW 07 | [`bank_sampah_berkah`](https://bazaar-berkah.vercel.app/bank_sampah_berkah.hocon) |
+| [Bank Sampah Lestari](https://bazaar-lestari.vercel.app) | Neighbourhood waste bank, RW 11 | [`bank_sampah_lestari`](https://bazaar-lestari.vercel.app/bank_sampah_lestari.hocon) |
+| [Bank Sampah Induk Lumbung Raya](https://bazaar-induk.vercel.app) | The city's main waste bank, which buys from the units | [`bank_sampah_induk_lumbung_raya`](https://bazaar-induk.vercel.app/bank_sampah_induk_lumbung_raya.hocon) |
+
+Kampung Lumbung and its waste banks are fictional, and so are the bookings. Each bank's prices sit within ranges published by Indonesian news outlets (see [Sources](#sources)).
+
+## The problem
+
+Indonesia runs on *bank sampah*, community waste banks that buy sorted recyclables by the kilogram. Each one sets its own prices: the same aluminium can or PET bottle fetches different money a few streets apart, and prices move with what the bigger buyers pay. A household cannot easily tell which bank to carry its bag to, so the bag often goes in the bin.
+
+A central app that collects every bank's prices would fix the lookup, but it would also put one company between thousands of small, independent operators and their members. On the agentic web each waste bank keeps its own site, its own prices and its own agent, and the resident's agent asks them directly.
+
+## What happens when you ask
+
+1. **Setor's agent** writes your bag onto the page (kinds, kilograms, clean or mixed).
+2. For each waste bank it shows a **consent card** with the exact question it will send. Nothing leaves until you allow it.
+3. **Each bank's own agent** prices the bag with that bank's rules: its prices, its lower rate for mixed loads, kinds it refuses, minimum weights. It also gives its next open days with places left.
+4. Setor puts the answers on the page as receipts, best first, with a **Pays most** stamp and the difference in rupiah.
+5. You say which bank to book. Setor asks that bank, the bank opens **its own booking window**, and you type your name and number there. Setor's chat gets the booking code, never your details.
+6. A neighbourhood bank's agent can in turn ask the **main waste bank (induk)** what it pays: one agent web calling another, two levels deep.
+
+Every agent reports what really happened. A declined card, a bank that did not answer or a booking window that was closed is reported as such, never as a success.
+
+## How it uses the Open Agentic Web
+
+| Piece | Where |
+|---|---|
+| Each site publishes `agent-manifest.json` and a Neuro SAN network (`.hocon`) at its own origin | `tools/make_bank.mjs`, `tools/make_setor.mjs` |
+| Page actions as `website_*` tools: read (`get_bank_state`, `quote_bag`, `get_bag_state`) and write (`set_bag`, `show_comparison`, `save_dropoff`) | `kit/site-actions.js`, `setor/site-actions.js` |
+| An irreversible action with its own confirmation dialog on the bank's page (`book_dropoff`) | `kit/site.js` |
+| Bridge actions other sites may call: public reads open to `*`, the booking window open to Setor's origin only | `kit/bridge/bridge-actions.js`, `kit/bridge/dropoff-window.js` |
+| The booking window collects name and phone itself, so no agent ever sees them | `kit/bridge/dropoff-window.js` |
+| Partner calls with `allowed_peers`, link labels and the runtime's consent card | Setor's and the units' manifests |
+| Publisher-funded model with BYOK and Otari as alternatives | `llm_router` in each manifest; `setor/api/` |
+
+### The free model
+
+The sites name a publisher-funded router, so a visitor needs no key. It is a small Vercel function at `bazaar-setor.vercel.app/api/v1` (`setor/api/_proxy-core.mjs`) that:
+
+- answers only the five Bazaar origins (CORS and an origin check), and rate-limits by IP;
+- forwards OpenAI-style requests to Gemini's OpenAI-compatible endpoint, cleaning tool schemas to the subset Gemini accepts;
+- falls back through a list of models when one is busy (503) or out of free quota (429), and rests a failing model for a while;
+- holds the key in a Vercel environment variable, never in the pages.
+
+A visitor can still open **AI model settings** and use their own key or Otari.
+
+## Add your own waste bank (Bazaar Kit)
+
+A waste bank is one JSON file: name, area, hours, capacity, payout and a price per kilogram for each kind it buys.
+
+```sh
+git clone https://github.com/cognizant-ai-labs/agentic-web.git ref/agentic-web
+export SKILL_DIR=ref/agentic-web/skills/agentify-website
+
+cp sites/melati.json sites/mawar.json      # then edit it
+# add "mawar" with its origin to sites/env.json, and to the list in tools/build_all.sh
+sh tools/build_all.sh local
+```
+
+The build writes a complete static site to `dist/<env>/<bank>/`: page, price board, bag calculator, booking form, agent network, manifest and bridge. It runs the official network check too. Host the folder anywhere static; `tools/deploy.sh` does it on Vercel, one project per site so each has its own origin.
+
+## Run it locally
+
+```sh
+export SKILL_DIR=ref/agentic-web/skills/agentify-website
+sh tools/build_all.sh local
+S=$SKILL_DIR/scripts/serve_site.mjs
+node $S dist/local/setor --port 8090 & node $S dist/local/melati --port 8091 &
+node $S dist/local/berkah --port 8092 & node $S dist/local/lestari --port 8093 &
+node $S dist/local/induk --port 8094 &
+GEMINI_API_KEY=... node tools/llm_proxy.mjs   # the free model on :8099
+```
+
+Open http://127.0.0.1:8090.
+
+## Tests
+
+```sh
+sh tools/build_all.sh local && node --test tests/bazaar.test.mjs
+```
+
+The 14 tests cover:
+- the official network check on all five networks;
+- each bank's pricing, mixed rates, refusals and minimums;
+- open days and holidays, and booking refusals;
+- the bridge's callers and the booking window's fields;
+- Setor's comparison (it keeps only kinds from the bag);
+- the model proxy's origin check and schema cleaning;
+- a scan for keys in the repository.
+
+Set `BAZAAR_ENV=prod` to test the production build.
+
+## Sources
+
+The demo's prices were set inside the ranges these articles report:
+
+- Industry.co.id, 17 Jun 2026: [collector prices for PET, paper and cardboard, aluminium and iron](https://www.industry.co.id/read/151545/peluang-bisnis-daur-ulang-limbah-2026-dari-sampah-jadi-cuan-jutaan)
+- Kompas Lestari, 5 Aug 2023: [Bank Sampah Induk Kerja Nyata, Solo, glass to iron](https://lestari.kompas.com/read/2023/08/05/190000886/ora-sepele-perputaran-uang-bank-sampah-solo-capai-rp-60-juta-sebulan?page=all)
+- Kompas Lestari, 15 Jun 2023: [Kita Olah, Bekasi, plastic waste Rp 3.000 to Rp 10.000 per kg](https://lestari.kompas.com/read/2023/06/15/151058486/kita-olah-banderol-sampah-plastik-hingga-rp-10000-per-kilogram)
+
+## Built with
+
+- The Open Agentic Web [browser runtime and agentify-website skill](https://github.com/cognizant-ai-labs/agentic-web) (Neuro SAN networks in the browser)
+- Gemini through its OpenAI-compatible API, on the free tier
+- Plain HTML, CSS and JavaScript modules, hosted on Vercel
+- Bricolage Grotesque and Public Sans (SIL Open Font License)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
