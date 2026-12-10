@@ -10,6 +10,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.stateAction());
     actions.register(SiteActions.setBagAction());
+    actions.register(SiteActions.termsAction());
     actions.register(SiteActions.comparisonAction());
     actions.register(SiteActions.saveDropoffAction());
   }
@@ -55,10 +56,28 @@ class SiteActions {
     };
   }
 
+  static termsAction() {
+    return {
+      name: "set_terms",
+      description: "Set the visitor's own terms for an offer: a minimum total, the latest day they can bring the bag, how far they will go. They stay on this page and no waste bank sees them; the page's code judges every offer against them. Call it when the visitor states one, before comparing. An empty object clears them. Returns the terms and the offers on show, judged again.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          minTotal: { type: "integer", minimum: 0, maximum: 100000000, description: "The least the visitor wants for the bag, whole rupiah." },
+          latestDate: { type: "string", format: "date", description: "The last day the visitor can bring the bag, from today's date in website_get_bag_state." },
+          maxKm: { type: "number", minimum: 0.1, maximum: 50, description: "How far the visitor will go, in km. Walking distance is about 1.5 km." },
+        },
+      },
+      execute: (args) => App.page.setTerms(args),
+    };
+  }
+
   static comparisonAction() {
     return {
       name: "show_comparison",
-      description: "Show the waste banks' quotes for the bag on the page, best first. One row for every bank that gave a total in this turn, usually all three. Use only the totals and dates they gave. Returns what the page shows.",
+      description: "Show the waste banks' quotes for the bag on the page. One row for every bank that gave a total in this turn, usually all three. Use only the totals and dates they gave. The page's code ranks them against the visitor's terms and returns the verdict: tell the visitor that verdict, not your own.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -78,6 +97,7 @@ class SiteActions {
                 total: { type: "integer", minimum: 0, maximum: 100000000, description: "The bank's total for the bag in whole rupiah, as it gave it." },
                 notTaken: { type: "array", maxItems: 10, items: { type: "string", enum: catalogIds() }, description: "Ids of the kinds from this bag the bank said it will not take. Empty when it takes the whole bag." },
                 nextOpen: { type: "string", maxLength: 60, description: "The first of its nextOpenDays with places, in English, such as Sat 12 Dec 08:00–11:00. Empty if it gave none." },
+                nextOpenDate: { type: "string", format: "date", description: "That day's date, YYYY-MM-DD. Leave out if it gave none." },
               },
             },
           },

@@ -239,3 +239,62 @@ test("no key, token or personal data in any published file", () => {
   }
   assert.equal(out, "");
 });
+
+test("the arbiter checks terms and refuses bad ones", async () => {
+  const { Arbiter } = await load("setor", "js/arbiter.js");
+  const today = "2026-12-10";
+  assert.deepEqual(Arbiter.check({}, today).terms, { minTotal: null, latestDate: null, maxKm: null });
+  assert.deepEqual(Arbiter.check({ minTotal: 25000, latestDate: "2026-12-13", maxKm: 1.5 }, today).terms, { minTotal: 25000, latestDate: "2026-12-13", maxKm: 1.5 });
+  for (const bad of [{ minTotal: -1 }, { minTotal: 12.5 }, { latestDate: "2026-12-09" }, { latestDate: "2027-02-01" }, { latestDate: "13/12/2026" }, { maxKm: 0 }, { maxKm: 80 }]) {
+    assert.equal(Arbiter.check(bad, today).ok, false, JSON.stringify(bad));
+  }
+  assert.equal(Arbiter.check(null, today).ok, false);
+});
+
+test("the arbiter, not the AI, picks the best offer that meets every term", async () => {
+  const { Arbiter } = await load("setor", "js/arbiter.js");
+  const offers = [
+    { bank: "lestari", name: "Bank Sampah Lestari", total: 35000, distanceKm: 2.3, nextOpenDate: "2026-12-12" },
+    { bank: "berkah", name: "Bank Sampah Berkah", total: 33000, distanceKm: 1.1, nextOpenDate: "2026-12-13" },
+    { bank: "melati", name: "Bank Sampah Melati", total: 28600, distanceKm: 0.4, nextOpenDate: "2026-12-12" },
+  ];
+  const none = Arbiter.judge(offers, { minTotal: null, latestDate: null, maxKm: null });
+  assert.equal(none.best, "lestari");
+  assert.match(none.verdict, /Lestari pays most/);
+  // On foot: Lestari is too far, so Berkah wins, and the verdict says why.
+  const walk = Arbiter.judge(offers, { minTotal: null, latestDate: null, maxKm: 1.5 });
+  assert.equal(walk.best, "berkah");
+  assert.deepEqual(walk.rows.map((row) => row.bank), ["berkah", "melati", "lestari"]);
+  assert.match(walk.verdict, /Berkah is the best offer that meets your terms: Rp 33\.000\. Bank Sampah Lestari pays more \(Rp 35\.000\) but 2\.3 km away, over your 1\.5 km/);
+  // By Saturday and on foot: only Melati.
+  const saturday = Arbiter.judge(offers, { minTotal: null, latestDate: "2026-12-12", maxKm: 1.5 });
+  assert.equal(saturday.best, "melati");
+  assert.match(saturday.rows.find((row) => row.bank === "berkah").misses[0], /next open Sun 13 Dec, after your Sat 12 Dec/);
+  // Nobody meets a floor above every offer: no winner, and the verdict says so.
+  const floor = Arbiter.judge(offers, { minTotal: 40000, latestDate: null, maxKm: null });
+  assert.equal(floor.best, null);
+  assert.match(floor.verdict, /No waste bank meets all your terms/);
+  // A bank that gave no open day cannot meet a day term.
+  const noDay = Arbiter.judge([{ ...offers[0], nextOpenDate: "" }], { minTotal: null, latestDate: "2026-12-20", maxKm: null });
+  assert.deepEqual(noDay.rows[0].misses, ["gave no open day"]);
+});
+
+test("Setor keeps the terms on the page and judges the offers on show again", async () => {
+  const { BagStore } = await load("setor", "js/bag.js");
+  const { SetorPage } = await load("setor", "js/setor-page.js");
+  const page = new SetorPage(null, new BagStore(null));
+  page.setBag([{ id: "cardboard", kg: 5, condition: "mixed" }]);
+  page.showComparison([
+    { bank: "lestari", total: 35000, notTaken: [], nextOpen: "Sat 12 Dec 13:00–16:00", nextOpenDate: "2026-12-12" },
+    { bank: "berkah", total: 33000, notTaken: [], nextOpen: "Sun 13 Dec 07:00–10:00", nextOpenDate: "2026-12-13" },
+  ]);
+  assert.equal(page.getState().comparison.best, "lestari");
+  const result = page.setTerms({ maxKm: 1.5 });
+  assert.equal(result.ok, true);
+  assert.equal(result.comparison.best, "berkah");
+  assert.equal(page.getState().termsText, "within 1.5 km");
+  assert.equal(page.setTerms({ maxKm: -2 }).ok, false);
+  assert.equal(page.getState().terms.maxKm, 1.5, "A refused change keeps the old terms.");
+  assert.equal(page.showComparison([{ bank: "berkah", total: 1, notTaken: [], nextOpen: "", nextOpenDate: "13-12-2026" }]).ok, false);
+  assert.equal(page.setTerms({}).comparison.best, "lestari");
+});

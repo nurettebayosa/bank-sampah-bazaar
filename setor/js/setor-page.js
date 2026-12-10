@@ -1,6 +1,7 @@
 // The resident's page: the bag, the waste banks of the neighbourhood, the comparison the
 // assistant made, and the drop-offs booked. The page's own controls and the assistant's
 // actions both call the methods of SetorPage.
+import { Arbiter, shortDate } from "./arbiter.js";
 import { BagStore, todayIn } from "./bag.js";
 import { CATALOG, kindOf } from "./catalog.js";
 import { DIRECTORY } from "./setor-data.js";
@@ -54,7 +55,9 @@ export class SetorPage {
         page: bank.page,
         partnerTool: bank.tool,
       })),
-      comparison: this.store.comparison,
+      terms: this.store.terms,
+      termsText: Arbiter.describe(this.store.terms) || "none: every offer counts",
+      comparison: this.judged(),
       dropoffs: this.store.dropoffs,
       demo: "Demo: Kampung Lumbung and its waste banks are fictional.",
     };
@@ -77,9 +80,39 @@ export class SetorPage {
   }
 
   /**
+   * Replace the resident's terms and judge the offers on show again. No waste bank is
+   * asked anything: the terms never leave this page.
+   *
+   * :param terms: {minTotal, latestDate, maxKm}; null or missing means any.
+   * :return: {ok: true, terms, termsText, comparison} or {ok: false, reason}.
+   */
+  setTerms(terms) {
+    const result = this.store.setTerms(terms, todayIn());
+    if (!result.ok) {
+      return result;
+    }
+    this.renderTerms();
+    this.renderComparison();
+    return { ok: true, terms: result.terms, termsText: Arbiter.describe(result.terms) || "none", comparison: this.judged() };
+  }
+
+  /**
+   * The comparison on show, judged against the resident's terms by the arbiter.
+   *
+   * :return: {bagVersion, at, terms, rows, best, verdict}, or null when none is on show.
+   */
+  judged() {
+    const comparison = this.store.comparison;
+    if (!comparison) {
+      return null;
+    }
+    return { bagVersion: comparison.bagVersion, at: comparison.at, terms: Arbiter.describe(this.store.terms), ...Arbiter.judge(comparison.rows, this.store.terms) };
+  }
+
+  /**
    * Show a comparison of the waste banks for the bag, as their assistants reported it.
    *
-   * :param rows: A list of {bank, total, notTaken, nextOpen}.
+   * :param rows: A list of {bank, total, notTaken, nextOpen, nextOpenDate}.
    * :return: {ok: true, comparison} or {ok: false, reason}.
    */
   showComparison(rows) {
@@ -100,6 +133,10 @@ export class SetorPage {
       if (!Number.isInteger(row.total) || row.total < 0 || row.total > 100000000) {
         return { ok: false, reason: `Give ${bank.name}'s total as whole rupiah.` };
       }
+      const nextOpenDate = row.nextOpenDate ? String(row.nextOpenDate) : "";
+      if (nextOpenDate && !/^\d{4}-\d{2}-\d{2}$/.test(nextOpenDate)) {
+        return { ok: false, reason: `Give ${bank.name}'s next open day as YYYY-MM-DD, or leave it out.` };
+      }
       clean.push({
         bank: row.bank,
         name: bank.name,
@@ -114,12 +151,12 @@ export class SetorPage {
           .map((id) => kindOf(id).name)
           .join(", "),
         nextOpen: String(row.nextOpen ?? "").slice(0, 60),
+        nextOpenDate,
       });
     }
-    clean.sort((first, second) => second.total - first.total || first.distanceKm - second.distanceKm);
     this.store.comparison = { bagVersion: this.store.version, rows: clean, at: new Date().toISOString() };
     this.renderComparison();
-    return { ok: true, comparison: this.store.comparison };
+    return { ok: true, comparison: this.judged() };
   }
 
   /**
@@ -157,8 +194,15 @@ export class SetorPage {
     this.renderBagForm();
     this.renderBag();
     this.renderBanks();
+    this.renderTermsForm();
+    this.renderTerms();
     this.renderComparison();
     this.renderDropoffs();
+    this.doc.querySelector("#terms-form").addEventListener("submit", (event) => this.onSaveTerms(event));
+    this.doc.querySelector("#terms-clear").addEventListener("click", () => {
+      this.setTerms({});
+      this.text("#terms-status", "Terms cleared: every offer counts.");
+    });
     const form = this.doc.querySelector("#bag-form");
     form.addEventListener("submit", (event) => this.onSaveBag(event));
     this.doc.querySelector("#bag-clear").addEventListener("click", () => {
@@ -240,6 +284,55 @@ export class SetorPage {
     this.text("#bag-status", result.ok ? "Bag saved. Ask the assistant where it pays most." : result.reason);
   }
 
+  /** Fill the terms form's day and distance choices. */
+  renderTermsForm() {
+    const today = todayIn();
+    const day = this.doc.querySelector("#terms-day");
+    day.replaceChildren(Object.assign(this.el("option", "Any day"), { value: "" }));
+    for (let offset = 0; offset < 14; offset++) {
+      const moment = new Date(`${today}T00:00:00Z`);
+      moment.setUTCDate(moment.getUTCDate() + offset);
+      const date = moment.toISOString().slice(0, 10);
+      day.append(Object.assign(this.el("option", offset === 0 ? `Today, ${shortDate(date)}` : shortDate(date)), { value: date }));
+    }
+    const km = this.doc.querySelector("#terms-km");
+    km.replaceChildren(Object.assign(this.el("option", "Any distance"), { value: "" }));
+    for (const distance of Arbiter.DISTANCES) {
+      km.append(Object.assign(this.el("option", `Within ${distance} km`), { value: String(distance) }));
+    }
+  }
+
+  /** Show the saved terms in the form and the summary line. */
+  renderTerms() {
+    if (!this.doc) {
+      return;
+    }
+    const terms = this.store.terms;
+    this.doc.querySelector("#terms-min").value = terms.minTotal ? String(terms.minTotal) : "";
+    const day = this.doc.querySelector("#terms-day");
+    if (terms.latestDate && ![...day.options].some((option) => option.value === terms.latestDate)) {
+      day.append(Object.assign(this.el("option", shortDate(terms.latestDate)), { value: terms.latestDate }));
+    }
+    day.value = terms.latestDate ?? "";
+    const km = this.doc.querySelector("#terms-km");
+    if (terms.maxKm && ![...km.options].some((option) => option.value === String(terms.maxKm))) {
+      km.append(Object.assign(this.el("option", `Within ${terms.maxKm} km`), { value: String(terms.maxKm) }));
+    }
+    km.value = terms.maxKm ? String(terms.maxKm) : "";
+    this.text("#terms-summary", Arbiter.describe(terms) ? `Your terms: ${Arbiter.describe(terms)}.` : "No terms: every offer counts.");
+  }
+
+  onSaveTerms(event) {
+    event.preventDefault();
+    const min = this.doc.querySelector("#terms-min").value.trim();
+    const result = this.setTerms({
+      minTotal: min ? Math.round(Number(min)) : null,
+      latestDate: this.doc.querySelector("#terms-day").value || null,
+      maxKm: this.doc.querySelector("#terms-km").value ? Number(this.doc.querySelector("#terms-km").value) : null,
+    });
+    this.text("#terms-status", result.ok ? "Terms saved on this page. The waste banks never see them." : result.reason);
+  }
+
   renderBanks() {
     const list = this.doc.querySelector("#bank-list");
     list.replaceChildren();
@@ -258,15 +351,17 @@ export class SetorPage {
       return;
     }
     const box = this.doc.querySelector("#comparison");
-    const comparison = this.store.comparison;
+    const comparison = this.judged();
     box.hidden = !comparison;
     if (!comparison) {
       return;
     }
+    const withTerms = Arbiter.isSet(this.store.terms);
     const list = box.querySelector("#comparison-list");
     list.replaceChildren();
-    comparison.rows.forEach((row, index) => {
-      const slip = this.el("li", "", index === 0 ? "slip best" : "slip");
+    for (const row of comparison.rows) {
+      const best = row.bank === comparison.best;
+      const slip = this.el("li", "", best ? "slip best" : withTerms && !row.meets ? "slip misses" : "slip");
       const who = this.el("div", "", "slip-who");
       const link = this.el("a", row.name, "slip-name");
       link.href = row.page;
@@ -274,18 +369,27 @@ export class SetorPage {
       if (row.notTaken) {
         who.append(this.el("span", `Won't take: ${row.notTaken}`, "slip-warn"));
       }
+      if (withTerms) {
+        who.append(row.meets ? this.el("span", "Meets your terms", "slip-ok") : this.el("span", `Misses: ${row.misses.join("; ")}`, "slip-warn"));
+      }
       const sum = this.el("div", "", "slip-sum");
       sum.append(this.el("span", row.totalText, "slip-total"));
-      if (index === 0 && comparison.rows.length > 1) {
-        sum.append(this.el("span", "Pays most", "badge"));
+      if (best && (withTerms || comparison.rows.length > 1)) {
+        sum.append(this.el("span", withTerms ? "Fits your terms" : "Pays most", "badge"));
       }
       slip.append(who, sum);
       list.append(slip);
-    });
-    const spread = comparison.rows.length > 1 ? comparison.rows[0].total - comparison.rows[comparison.rows.length - 1].total : 0;
-    this.text("#comparison-note", spread > 0
-      ? `The same bag is worth ${rupiah(spread)} more at ${comparison.rows[0].name} than at ${comparison.rows[comparison.rows.length - 1].name}. Figures as each waste bank's own assistant gave them.`
-      : "Figures as each waste bank's own assistant gave them.");
+    }
+    const sorted = [...comparison.rows].sort((first, second) => second.total - first.total);
+    const spread = sorted.length > 1 ? sorted[0].total - sorted[sorted.length - 1].total : 0;
+    const figures = "Figures as each waste bank's own assistant gave them.";
+    if (withTerms) {
+      this.text("#comparison-note", `${comparison.verdict} Setor's code checked every offer against your terms, which the waste banks never see. ${figures}`);
+    } else {
+      this.text("#comparison-note", spread > 0
+        ? `The same bag is worth ${rupiah(spread)} more at ${sorted[0].name} than at ${sorted[sorted.length - 1].name}. ${figures}`
+        : figures);
+    }
   }
 
   renderDropoffs() {

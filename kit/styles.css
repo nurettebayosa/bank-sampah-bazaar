@@ -332,6 +332,22 @@ tr.best td.num:first-of-type { font-family: var(--display); font-weight: 800; fo
 .slip-name:hover { text-decoration: underline; }
 .slip-meta { font-size: 0.8125rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .slip-warn { font-size: 0.8125rem; color: var(--danger); font-weight: 600; }
+.slip-ok { font-size: 0.8125rem; color: var(--brand); font-weight: 700; }
+/* An offer that misses the resident's terms: still shown, but plainly not the pick. */
+.slip.misses { background: var(--card); border-style: dashed; }
+
+/* ---------- The resident's terms: a small ticket above the comparison ---------- */
+.terms { margin-bottom: var(--s4); }
+.terms fieldset { border: 1px dashed var(--edge); border-radius: 12px; padding: var(--s3) var(--s4) var(--s4); margin: 0; display: grid; gap: var(--s2); background: #fff; }
+.terms legend { font-family: var(--display); font-weight: 800; font-size: 1.0625rem; padding: 0 var(--s1); }
+.terms legend .muted { font-family: var(--body); font-weight: 400; font-size: 0.875rem; }
+.terms-fields { display: grid; gap: var(--s2) var(--s3); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.terms-fields label { display: grid; gap: var(--s1); font-size: 0.875rem; align-content: start; }
+#terms-summary { font-weight: 600; margin: 0; }
+#terms-summary:empty, #terms-status:empty { display: none; }
+@media (max-width: 559.98px) {
+  .terms-fields { grid-template-columns: minmax(0, 1fr); }
+}
 .slip-sum { display: grid; justify-items: end; gap: var(--s1); }
 .slip-total { font-family: var(--display); font-weight: 800; font-size: 1.375rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .slip.best .slip-total { font-size: 1.75rem; }

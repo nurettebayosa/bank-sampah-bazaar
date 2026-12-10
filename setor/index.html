@@ -45,6 +45,29 @@
 
       <section class="card" aria-labelledby="compare-title">
         <h2 id="compare-title">Where it pays</h2>
+        <form id="terms-form" class="terms" aria-describedby="terms-note">
+          <fieldset>
+            <legend>Your terms <span class="muted">(optional)</span></legend>
+            <p id="terms-note" class="muted small">They stay on this page. The waste banks never see them; Setor's code, not the AI, checks every offer against them.</p>
+            <div class="terms-fields">
+              <label for="terms-min">At least (Rp)
+                <input id="terms-min" name="terms-min" type="number" min="0" step="500" inputmode="numeric" placeholder="Any">
+              </label>
+              <label for="terms-day">By
+                <select id="terms-day" name="terms-day"></select>
+              </label>
+              <label for="terms-km">Distance
+                <select id="terms-km" name="terms-km"></select>
+              </label>
+            </div>
+            <div class="row-actions">
+              <button type="submit">Save terms</button>
+              <button type="button" id="terms-clear" class="secondary">Clear</button>
+            </div>
+            <p id="terms-summary" class="small"></p>
+            <p id="terms-status" class="muted small" role="status"></p>
+          </fieldset>
+        </form>
         <div id="comparison" hidden>
           <ol id="comparison-list" class="slips"></ol>
           <p id="comparison-note" class="muted small"></p>

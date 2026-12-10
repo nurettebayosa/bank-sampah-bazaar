@@ -1,4 +1,5 @@
 // The resident's bag and their booked drop-offs, kept in this browser only.
+import { Arbiter } from "./arbiter.js";
 import { CATALOG, CONDITIONS, kindOf } from "./catalog.js";
 
 const KEY = "setor.v1";
@@ -26,6 +27,7 @@ export class BagStore {
     this.version = 0;
     this.items = [];
     this.dropoffs = [];
+    this.terms = { minTotal: null, latestDate: null, maxKm: null };
     this.comparison = null;
     this.load();
   }
@@ -36,6 +38,11 @@ export class BagStore {
       if (saved && Array.isArray(saved.items)) {
         this.items = saved.items.filter((item) => kindOf(item.id));
         this.dropoffs = Array.isArray(saved.dropoffs) ? saved.dropoffs : [];
+        // Old terms whose day has passed are dropped, not kept as an error.
+        const terms = Arbiter.check(saved.terms ?? {}, todayIn());
+        if (terms.ok) {
+          this.terms = terms.terms;
+        }
       }
     } catch {
       // A broken save starts an empty bag.
@@ -45,7 +52,7 @@ export class BagStore {
   save() {
     this.version += 1;
     try {
-      this.storage?.setItem(KEY, JSON.stringify({ items: this.items, dropoffs: this.dropoffs }));
+      this.storage?.setItem(KEY, JSON.stringify({ items: this.items, dropoffs: this.dropoffs, terms: this.terms }));
     } catch {
       // Private mode: the bag stays for this visit.
     }
@@ -108,6 +115,23 @@ export class BagStore {
    */
   describe() {
     return this.items.map((item) => ({ ...item, name: kindOf(item.id).name, local: kindOf(item.id).local }));
+  }
+
+  /**
+   * Replace the resident's terms. They stay in this browser: no waste bank sees them.
+   *
+   * :param terms: {minTotal, latestDate, maxKm}; a missing or null term means any.
+   * :param today: Today, YYYY-MM-DD.
+   * :return: {ok: true, terms} or {ok: false, reason}.
+   */
+  setTerms(terms, today = todayIn()) {
+    const check = Arbiter.check(terms, today);
+    if (!check.ok) {
+      return check;
+    }
+    this.terms = check.terms;
+    this.save();
+    return { ok: true, terms: this.terms };
   }
 
   /**
