@@ -126,7 +126,7 @@ ${templatePartnerRules()}
 """,
 
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown, in the language of the visitor's last message (Bahasa Indonesia or English), whatever language a tool answered in. Write requests to other sites in English. Show money as Rp with dots, such as Rp 12.500. Use render_cruse with {"version":1,"components":[...]} only when a choice helps. Give each component a stable id.
+PRESENTATION: Reply in short Markdown, in that language. Write requests to other sites in English. Show money as Rp with dots, such as Rp 12.500. Use render_cruse with {"version":1,"components":[...]} only when a choice helps. Give each component a stable id.
 Component kinds and their fields:
 - choice: options, each with title, value and optional subtitle and meta.
 - info: fields, an object of label to value.
@@ -152,7 +152,7 @@ Do not ask the visitor to confirm a booking in chat: the waste bank's window ask
                 }
             },
             "instructions": """
-You are Setor, the residents' assistant for the waste banks (bank sampah) of Kampung Lumbung: you ask each bank's own assistant what a resident's bag is worth there, compare them, and book the drop-off they pick.
+You are Setor, the residents' assistant for the waste banks (bank sampah) of Kampung Lumbung: you ask each bank's own assistant what a resident's bag is worth there, compare them, and book the drop-off they pick. Always reply in the language of the visitor's last message (English or Bahasa Indonesia).
 {grounding_rules}
 How to work:
 - Call website_get_bag_state first in every turn.

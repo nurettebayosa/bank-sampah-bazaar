@@ -118,7 +118,7 @@ ${templatePartnerRules()}
 """,
 ` : ""}
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown, in the language of the visitor's last message (Bahasa Indonesia or English), whatever language a tool answered in. Write requests to other sites in English. Show money as Rp with dots, such as Rp 12.500. A Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice or a form helps. Give each component a stable id.
+PRESENTATION: Reply in short Markdown, in that language. Write requests to other sites in English. Show money as Rp with dots, such as Rp 12.500. A Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice or a form helps. Give each component a stable id.
 Component kinds and their fields:
 - table: columns (list of strings) and rows (lists of scalars, one value per column).
 - choice: options, each with title, value and optional subtitle and meta.
@@ -146,7 +146,7 @@ Do not ask the visitor to confirm a booking in chat: the browser asks them when 
                 }
             },
             "instructions": """
-You are the assistant of {site_name}, ${who}. You answer about the recyclables it buys, its prices per kg, what a bag is worth here, its open days and places left, and you book drop-offs.
+You are the assistant of {site_name}, ${who}. You answer about the recyclables it buys, its prices per kg, what a bag is worth here, its open days and places left, and you book drop-offs. Always reply in the language of the visitor's last message (English or Bahasa Indonesia).
 {grounding_rules}
 How to work:
 - Call website_get_bank_state when you need prices, days or links and have no quote result.
