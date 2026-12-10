@@ -2,6 +2,7 @@
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
 // reviewDetails() uses the page object, imported by the URL index.html loads it from.
+import { lowerFirst } from "./js/catalog.js";
 import { App } from "./js/app.js";
 import { BANK } from "./js/bank-data.js";
 import { rupiah } from "./js/bank-rules.js";
@@ -226,7 +227,7 @@ export class AssistantMount {
         "Day": `${check.weekday} ${check.date}, ${check.opens}–${check.closes}`,
       };
       check.quote.lines.forEach((line, index) => {
-        details[`Item ${index + 1}`] = `${line.kg} kg ${line.name.toLowerCase()} (${line.condition}), ${rupiah(line.value)}`;
+        details[`Item ${index + 1}`] = `${line.kg} kg ${lowerFirst(line.name)} (${line.condition}), ${rupiah(line.value)}`;
       });
       if (check.quote.skipped.length) {
         details["Not taken"] = check.quote.skipped.map((skip) => skip.name).join(", ");

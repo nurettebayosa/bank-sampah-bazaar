@@ -76,7 +76,7 @@ class SiteActions {
               properties: {
                 bank: { type: "string", enum: SetorPage.bankIds(), description: "Waste bank id from website_get_bag_state." },
                 total: { type: "integer", minimum: 0, maximum: 100000000, description: "The bank's total for the bag in whole rupiah, as it gave it." },
-                notTaken: { type: "string", maxLength: 160, description: "Kinds the bank will not take, short, or empty." },
+                notTaken: { type: "array", maxItems: 10, items: { type: "string", enum: catalogIds() }, description: "Ids of the kinds from this bag the bank said it will not take. Empty when it takes the whole bag." },
                 nextOpen: { type: "string", maxLength: 60, description: "Its next open day with places, such as Sat 12 Dec 08:00–11:00." },
               },
             },

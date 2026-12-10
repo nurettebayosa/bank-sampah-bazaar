@@ -1,6 +1,7 @@
 // The waste bank's page: the price board, the bag calculator, the open days and the
 // drop-off booking form. The page's own forms and the assistant's actions both call the
 // methods of BankPage, which keep the rules in BankRules.
+import { lowerFirst } from "./catalog.js";
 import { BANK, LINKS } from "./bank-data.js";
 import { BankRules, rupiah, todayIn } from "./bank-rules.js";
 import { CATALOG, kindOf } from "./catalog.js";
@@ -234,7 +235,7 @@ export class BankPage {
       item.append(names, figures);
       board.append(item);
     }
-    const missing = CATALOG.filter((kind) => !Object.hasOwn(BANK.prices, kind.id)).map((kind) => kind.name.toLowerCase());
+    const missing = CATALOG.filter((kind) => !Object.hasOwn(BANK.prices, kind.id)).map((kind) => lowerFirst(kind.name));
     this.text("#not-bought", missing.length ? `Not bought here: ${missing.join(", ")}.` : "");
   }
 
@@ -403,7 +404,7 @@ export class BankPage {
     const card = this.el("article", "", "receipt");
     card.append(this.el("p", receipt.code, "receipt-code"));
     card.append(this.el("p", `${receipt.weekday} ${receipt.date}, ${receipt.opens}–${receipt.closes}`, "receipt-when"));
-    card.append(this.el("p", receipt.items.map((item) => `${item.kg} kg ${item.name.toLowerCase()}`).join(", ")));
+    card.append(this.el("p", receipt.items.map((item) => `${item.kg} kg ${lowerFirst(item.name)}`).join(", ")));
     card.append(this.el("p", `Estimate ${receipt.estimateText}. ${receipt.note}`, "receipt-note"));
     box.querySelector(".receipt-list").prepend(card);
   }

@@ -44,3 +44,14 @@ export function kindOf(id) {
 export function catalogIds() {
   return CATALOG.map((kind) => kind.id);
 }
+
+/**
+ * Lower only the first letter, so names read inside a sentence and PET or HDPE stay
+ * in capitals.
+ *
+ * :param name: A kind's name.
+ * :return: Such as "clear PET bottles".
+ */
+export function lowerFirst(name) {
+  return name.charAt(0).toLowerCase() + name.slice(1);
+}

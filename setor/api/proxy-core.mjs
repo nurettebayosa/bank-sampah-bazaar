@@ -11,11 +11,17 @@
 //   hard spending cap: when it runs out, requests fail and nothing is charged.
 
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+// The models the network may name, best first. When one is overloaded (503) or out of
+// quota (429), the proxy tries the next, so a busy hour does not break the chat.
+const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
+// Gemini 3 asks for each tool call's thought signature back in later turns. The browser
+// runtime does not keep it, so the proxy sends the value Google documents for history
+// that has no signature.
+const NO_SIGNATURE = "skip_thought_signature_validator";
 const MAX_BODY = 400_000;
 const MAX_TOKENS = 4096;
 const WINDOW_MS = 10 * 60 * 1000;
-const PER_WINDOW = 60;
+const PER_WINDOW = 240;
 const hits = new Map();
 
 // JSON Schema keywords Gemini's OpenAI-compatible endpoint accepts in tool parameters.
@@ -94,6 +100,24 @@ export function cleanSchema(schema) {
 }
 
 /**
+ * Give each earlier tool call in the history a thought signature when it has none.
+ *
+ * :param message: A chat message.
+ * :return: The message, with signatures on its tool calls.
+ */
+export function addSignatures(message) {
+  if (message?.role !== "assistant" || !Array.isArray(message.tool_calls)) {
+    return message;
+  }
+  return {
+    ...message,
+    tool_calls: message.tool_calls.map((call) => call?.extra_content?.google?.thought_signature
+      ? call
+      : { ...call, extra_content: { ...(call.extra_content || {}), google: { ...(call.extra_content?.google || {}), thought_signature: NO_SIGNATURE } } }),
+  };
+}
+
+/**
  * Count a request against the caller's IP.
  *
  * :param ip: The caller's IP.
@@ -148,7 +172,7 @@ export async function handle(request, env, ip = "unknown") {
   } catch {
     return fail(400, "The request body is not JSON.", origin, env);
   }
-  body.model = MODELS.includes(body.model) ? body.model : MODELS[0];
+  const first = MODELS.includes(body.model) ? body.model : MODELS[0];
   body.max_tokens = Math.min(Number(body.max_tokens) || MAX_TOKENS, MAX_TOKENS);
   delete body.max_completion_tokens;
   delete body.user;
@@ -157,16 +181,28 @@ export async function handle(request, env, ip = "unknown") {
       ? { ...tool, function: { ...tool.function, parameters: cleanSchema(tool.function.parameters ?? { type: "object", properties: {} }) } }
       : tool);
   }
-  const upstream = await fetch(UPSTREAM, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GEMINI_API_KEY}` },
-    body: JSON.stringify(body),
-  });
+  if (Array.isArray(body.messages)) {
+    body.messages = body.messages.map(addSignatures);
+  }
+  const order = [first, ...MODELS.filter((model) => model !== first)];
+  let upstream;
+  for (const model of order) {
+    upstream = await fetch(UPSTREAM, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GEMINI_API_KEY}` },
+      body: JSON.stringify({ ...body, model }),
+    });
+    if (![429, 500, 503, 404].includes(upstream.status)) {
+      break;
+    }
+    console.error("upstream", model, upstream.status, "trying the next model");
+    await upstream.body?.cancel();
+  }
   const headers = { ...cors(origin, env), "Content-Type": upstream.headers.get("content-type") || "application/json", "Cache-Control": "no-store" };
   if (!upstream.ok) {
     const detail = await upstream.text();
-    const message = upstream.status === 429
-      ? "The site's free model has used today's quota. Add your own key in AI model settings, or try again later."
+    const message = [429, 503].includes(upstream.status)
+      ? "The site's free models are all busy right now. Try again in a minute, or add your own key in AI model settings."
       : `The model provider answered ${upstream.status}.`;
     console.error("upstream", upstream.status, detail.slice(0, 500));
     return fail(upstream.status === 429 ? 429 : 502, message, origin, env);

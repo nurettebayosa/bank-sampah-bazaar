@@ -2,7 +2,7 @@
 // assistant made, and the drop-offs booked. The page's own controls and the assistant's
 // actions both call the methods of SetorPage.
 import { BagStore, todayIn } from "./bag.js";
-import { CATALOG } from "./catalog.js";
+import { CATALOG, kindOf } from "./catalog.js";
 import { DIRECTORY } from "./setor-data.js";
 
 /**
@@ -107,7 +107,12 @@ export class SetorPage {
         page: bank.page,
         total: row.total,
         totalText: rupiah(row.total),
-        notTaken: String(row.notTaken ?? "").slice(0, 160),
+        // Only kinds that are in the bag: a bank's general "we don't buy glass" is not
+        // about this bag.
+        notTaken: (Array.isArray(row.notTaken) ? row.notTaken : [])
+          .filter((id) => this.store.items.some((item) => item.id === id))
+          .map((id) => kindOf(id).name)
+          .join(", "),
         nextOpen: String(row.nextOpen ?? "").slice(0, 60),
       });
     }
@@ -258,20 +263,24 @@ export class SetorPage {
     if (!comparison) {
       return;
     }
-    const body = box.querySelector("tbody");
-    body.replaceChildren();
+    const list = box.querySelector("#comparison-list");
+    list.replaceChildren();
     comparison.rows.forEach((row, index) => {
-      const tr = this.el("tr", "", index === 0 ? "best" : "");
-      const bank = this.el("th");
-      bank.scope = "row";
-      const link = this.el("a", row.name);
+      const slip = this.el("li", "", index === 0 ? "slip best" : "slip");
+      const who = this.el("div", "", "slip-who");
+      const link = this.el("a", row.name, "slip-name");
       link.href = row.page;
-      bank.append(link);
-      if (index === 0) {
-        bank.append(this.el("span", "Pays most", "badge"));
+      who.append(link, this.el("span", `${row.distanceKm} km · next open ${row.nextOpen || "not given"}`, "slip-meta"));
+      if (row.notTaken) {
+        who.append(this.el("span", `Won't take: ${row.notTaken}`, "slip-warn"));
       }
-      tr.append(bank, this.el("td", row.totalText, "num"), this.el("td", row.nextOpen), this.el("td", row.notTaken || "—"), this.el("td", `${row.distanceKm} km`, "num"));
-      body.append(tr);
+      const sum = this.el("div", "", "slip-sum");
+      sum.append(this.el("span", row.totalText, "slip-total"));
+      if (index === 0 && comparison.rows.length > 1) {
+        sum.append(this.el("span", "Pays most", "badge"));
+      }
+      slip.append(who, sum);
+      list.append(slip);
     });
     const spread = comparison.rows.length > 1 ? comparison.rows[0].total - comparison.rows[comparison.rows.length - 1].total : 0;
     this.text("#comparison-note", spread > 0

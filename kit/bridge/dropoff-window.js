@@ -7,6 +7,7 @@
 // reference and what was done, never what the visitor typed.
 //
 // It uses the bank's rules (js/bank-rules.js), the same ones the page's own form uses.
+import { lowerFirst } from "../js/catalog.js";
 import { BankRules, rupiah } from "../js/bank-rules.js";
 import { BANK, BOOKING_CALLERS } from "../js/bank-data.js";
 import { BankPage } from "../js/bank-page.js";
@@ -380,7 +381,7 @@ export class DropoffWindow {
       `${check.weekday} ${check.date}, ${check.opens}–${check.closes}`,
     ];
     for (const line of check.quote.lines) {
-      lines.push(`${line.kg} kg ${line.name.toLowerCase()} (${line.condition}) × ${rupiah(line.pricePerKg)} = ${rupiah(line.value)}`);
+      lines.push(`${line.kg} kg ${lowerFirst(line.name)} (${line.condition}) × ${rupiah(line.pricePerKg)} = ${rupiah(line.value)}`);
     }
     for (const skip of check.quote.skipped) {
       lines.push(`Not taken: ${skip.reason}`);

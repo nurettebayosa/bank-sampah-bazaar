@@ -1,7 +1,7 @@
 // The waste bank's own rules: what it buys and for how much, when it is open, and how a
 // drop-off is booked. Plain functions over the bank's data, with no page, so the page,
 // the assistant's actions and the bridge that other sites call all follow the same rules.
-import { CONDITIONS, kindOf } from "./catalog.js";
+import { CONDITIONS, kindOf, lowerFirst } from "./catalog.js";
 
 /** The bank's time zone: open days and "today" are worked out in it. */
 export const TIME_ZONE = "Asia/Jakarta";
@@ -236,16 +236,16 @@ export class BankRules {
       }
       const price = this.bank.prices[item.id];
       if (!price) {
-        skipped.push({ id: item.id, name: kind.name, kg, reason: `${this.bank.name} does not buy ${kind.name.toLowerCase()}.` });
+        skipped.push({ id: item.id, name: kind.name, kg, reason: `${this.bank.name} does not buy ${lowerFirst(kind.name)}.` });
         continue;
       }
       if (price.minKg && kg < price.minKg) {
-        skipped.push({ id: item.id, name: kind.name, kg, reason: `${this.bank.name} takes ${kind.name.toLowerCase()} from ${price.minKg} kg.` });
+        skipped.push({ id: item.id, name: kind.name, kg, reason: `${this.bank.name} takes ${lowerFirst(kind.name)} from ${price.minKg} kg.` });
         continue;
       }
       const perKg = condition === "clean" ? price.perKg : price.mixedPerKg;
       if (perKg == null) {
-        skipped.push({ id: item.id, name: kind.name, kg, reason: `${this.bank.name} takes ${kind.name.toLowerCase()} only clean and sorted: ${price.rule}` });
+        skipped.push({ id: item.id, name: kind.name, kg, reason: `${this.bank.name} takes ${lowerFirst(kind.name)} only clean and sorted: ${price.rule}` });
         continue;
       }
       lines.push({
