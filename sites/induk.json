@@ -1,0 +1,103 @@
+{
+  "id": "induk",
+  "role": "induk",
+  "name": "Bank Sampah Induk Lumbung Raya",
+  "short": "Lumbung Raya",
+  "codePrefix": "LR",
+  "area": "Kampung Lumbung district depot",
+  "distanceKm": 4.8,
+  "theme": "#3d3a1a",
+  "tagline": "The district depot that buys from the neighbourhood waste banks and sells on to recyclers.",
+  "hours": [
+    {
+      "weekday": 1,
+      "start": "09:00",
+      "end": "14:00"
+    },
+    {
+      "weekday": 3,
+      "start": "09:00",
+      "end": "14:00"
+    },
+    {
+      "weekday": 5,
+      "start": "09:00",
+      "end": "14:00"
+    }
+  ],
+  "capacityPerDay": 6,
+  "bookAheadDays": 14,
+  "minBookingKg": 50,
+  "payout": "Bank transfer to the waste bank's account within 3 working days.",
+  "prices": {
+    "pet_clear": {
+      "perKg": 4000,
+      "minKg": 20,
+      "rule": "Sorted and baled or bagged by kind."
+    },
+    "pet_coloured": {
+      "perKg": 2800,
+      "minKg": 20,
+      "rule": "Sorted by kind."
+    },
+    "cups_pp": {
+      "perKg": 3500,
+      "minKg": 20,
+      "rule": "Sorted by kind."
+    },
+    "hdpe": {
+      "perKg": 4500,
+      "minKg": 20,
+      "rule": "Sorted by kind."
+    },
+    "cardboard": {
+      "perKg": 3000,
+      "minKg": 30,
+      "rule": "Flattened and bundled."
+    },
+    "office_paper": {
+      "perKg": 3000,
+      "minKg": 30,
+      "rule": "Bundled."
+    },
+    "newspaper": {
+      "perKg": 2500,
+      "minKg": 30,
+      "rule": "Bundled."
+    },
+    "aluminium_cans": {
+      "perKg": 25000,
+      "minKg": 5,
+      "rule": "Crushed."
+    },
+    "iron": {
+      "perKg": 5000,
+      "minKg": 20,
+      "rule": "Sorted."
+    },
+    "glass_bottles": {
+      "perKg": 300,
+      "minKg": 50,
+      "rule": "Whole bottles, crated."
+    }
+  },
+  "pricesUpdated": "2026-12-07",
+  "closedDates": [
+    "2026-12-25",
+    "2027-01-01"
+  ],
+  "sources": [
+    {
+      "label": "Industry.co.id, 17 Jun 2026: collector prices for PET, paper and cardboard, aluminium and iron",
+      "url": "https://www.industry.co.id/read/151545/peluang-bisnis-daur-ulang-limbah-2026-dari-sampah-jadi-cuan-jutaan"
+    },
+    {
+      "label": "Kompas Lestari, 5 Aug 2023: Bank Sampah Induk Kerja Nyata, Solo, glass to iron",
+      "url": "https://lestari.kompas.com/read/2023/08/05/190000886/ora-sepele-perputaran-uang-bank-sampah-solo-capai-rp-60-juta-sebulan?page=all"
+    },
+    {
+      "label": "Kompas Lestari, 15 Jun 2023: Kita Olah, Bekasi, plastic waste Rp 3.000 to Rp 10.000 per kg",
+      "url": "https://lestari.kompas.com/read/2023/06/15/151058486/kita-olah-banderol-sampah-plastik-hingga-rp-10000-per-kilogram"
+    }
+  ]
+}

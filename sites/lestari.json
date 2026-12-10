@@ -1,0 +1,83 @@
+{
+  "id": "lestari",
+  "role": "unit",
+  "name": "Bank Sampah Lestari",
+  "short": "Lestari",
+  "codePrefix": "LS",
+  "area": "RW 11, Kampung Lumbung",
+  "distanceKm": 2.3,
+  "theme": "#24427a",
+  "tagline": "Run by the RW 11 youth group. Top prices for clean PET and cans; open two evenings a week.",
+  "hours": [
+    {
+      "weekday": 2,
+      "start": "16:00",
+      "end": "18:00"
+    },
+    {
+      "weekday": 6,
+      "start": "13:00",
+      "end": "16:00"
+    }
+  ],
+  "capacityPerDay": 10,
+  "bookAheadDays": 21,
+  "minBookingKg": 2,
+  "payout": "Cash on the spot.",
+  "prices": {
+    "pet_clear": {
+      "perKg": 4000,
+      "mixedPerKg": 2500,
+      "rule": "Empty, rinsed and dry. Caps and labels off."
+    },
+    "hdpe": {
+      "perKg": 3000,
+      "rule": "Empty and rinsed."
+    },
+    "cardboard": {
+      "perKg": 1500,
+      "mixedPerKg": 1000,
+      "rule": "Flattened."
+    },
+    "office_paper": {
+      "perKg": 2000,
+      "rule": "Dry."
+    },
+    "newspaper": {
+      "perKg": 1500,
+      "rule": "Dry and tied."
+    },
+    "aluminium_cans": {
+      "perKg": 22000,
+      "rule": "Empty and crushed."
+    },
+    "iron": {
+      "perKg": 5000,
+      "minKg": 1,
+      "rule": "No wood or plastic attached."
+    },
+    "glass_bottles": {
+      "perKg": 250,
+      "rule": "Whole bottles only."
+    }
+  },
+  "pricesUpdated": "2026-12-07",
+  "closedDates": [
+    "2026-12-25",
+    "2027-01-01"
+  ],
+  "sources": [
+    {
+      "label": "Industry.co.id, 17 Jun 2026: collector prices for PET, paper and cardboard, aluminium and iron",
+      "url": "https://www.industry.co.id/read/151545/peluang-bisnis-daur-ulang-limbah-2026-dari-sampah-jadi-cuan-jutaan"
+    },
+    {
+      "label": "Kompas Lestari, 5 Aug 2023: Bank Sampah Induk Kerja Nyata, Solo, glass to iron",
+      "url": "https://lestari.kompas.com/read/2023/08/05/190000886/ora-sepele-perputaran-uang-bank-sampah-solo-capai-rp-60-juta-sebulan?page=all"
+    },
+    {
+      "label": "Kompas Lestari, 15 Jun 2023: Kita Olah, Bekasi, plastic waste Rp 3.000 to Rp 10.000 per kg",
+      "url": "https://lestari.kompas.com/read/2023/06/15/151058486/kita-olah-banderol-sampah-plastik-hingga-rp-10000-per-kilogram"
+    }
+  ]
+}

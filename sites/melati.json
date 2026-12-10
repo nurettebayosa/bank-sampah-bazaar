@@ -1,0 +1,88 @@
+{
+  "id": "melati",
+  "role": "unit",
+  "name": "Bank Sampah Melati",
+  "short": "Melati",
+  "codePrefix": "ML",
+  "area": "RW 03, Kampung Lumbung",
+  "distanceKm": 0.4,
+  "theme": "#1f5f4a",
+  "tagline": "Plastic bottles and cardboard from the families of RW 03, every Wednesday and Saturday.",
+  "hours": [
+    {
+      "weekday": 3,
+      "start": "15:30",
+      "end": "17:30"
+    },
+    {
+      "weekday": 6,
+      "start": "08:00",
+      "end": "11:00"
+    }
+  ],
+  "capacityPerDay": 12,
+  "bookAheadDays": 21,
+  "minBookingKg": 3,
+  "payout": "Cash on the spot, or saved to your member passbook (buku tabungan).",
+  "prices": {
+    "pet_clear": {
+      "perKg": 3800,
+      "mixedPerKg": 2200,
+      "rule": "Empty, rinsed and dry. Caps and labels off."
+    },
+    "pet_coloured": {
+      "perKg": 2000,
+      "rule": "Clean only. Caps off."
+    },
+    "cups_pp": {
+      "perKg": 3000,
+      "mixedPerKg": 1500,
+      "rule": "Rinsed, lids and straws out."
+    },
+    "hdpe": {
+      "perKg": 3500,
+      "rule": "Empty and rinsed."
+    },
+    "cardboard": {
+      "perKg": 2000,
+      "mixedPerKg": 1200,
+      "rule": "Flattened and dry."
+    },
+    "office_paper": {
+      "perKg": 2200,
+      "rule": "Dry, no plastic covers."
+    },
+    "newspaper": {
+      "perKg": 1800,
+      "rule": "Dry and tied."
+    },
+    "aluminium_cans": {
+      "perKg": 15000,
+      "rule": "Empty. Crushed is fine."
+    },
+    "iron": {
+      "perKg": 3000,
+      "minKg": 2,
+      "rule": "No rust flakes or wood attached."
+    }
+  },
+  "pricesUpdated": "2026-12-07",
+  "closedDates": [
+    "2026-12-25",
+    "2027-01-01"
+  ],
+  "sources": [
+    {
+      "label": "Industry.co.id, 17 Jun 2026: collector prices for PET, paper and cardboard, aluminium and iron",
+      "url": "https://www.industry.co.id/read/151545/peluang-bisnis-daur-ulang-limbah-2026-dari-sampah-jadi-cuan-jutaan"
+    },
+    {
+      "label": "Kompas Lestari, 5 Aug 2023: Bank Sampah Induk Kerja Nyata, Solo, glass to iron",
+      "url": "https://lestari.kompas.com/read/2023/08/05/190000886/ora-sepele-perputaran-uang-bank-sampah-solo-capai-rp-60-juta-sebulan?page=all"
+    },
+    {
+      "label": "Kompas Lestari, 15 Jun 2023: Kita Olah, Bekasi, plastic waste Rp 3.000 to Rp 10.000 per kg",
+      "url": "https://lestari.kompas.com/read/2023/06/15/151058486/kita-olah-banderol-sampah-plastik-hingga-rp-10000-per-kilogram"
+    }
+  ]
+}

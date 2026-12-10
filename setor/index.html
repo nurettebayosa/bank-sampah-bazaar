@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setor · where does your bag of recyclables pay most?</title>
+  <meta name="description" content="Tell Setor what recyclables you have. It asks each neighbourhood waste bank's own assistant what your bag is worth there, with your OK, and books the drop-off.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body class="setor">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <p class="brand"><span class="brand-mark" aria-hidden="true"></span>Setor <span class="brand-sub">· Bank Sampah Bazaar</span></p>
+      <p class="demo-flag">Demo · Kampung Lumbung is fictional</p>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap">
+      <h1>Your sorted bottles, cans and cardboard are worth money. Setor finds out where they're worth the most.</h1>
+      <p class="lead">Every waste bank (<i>bank sampah</i>) sets its own prices and keeps them on its own site. Setor's assistant asks each one's own assistant, but only after you say yes, and books your drop-off in that bank's window. Nothing goes through a central server.</p>
+    </section>
+
+    <div class="wrap setor-grid">
+      <div class="setor-left">
+      <section class="card" aria-labelledby="bag-title">
+        <div class="card-head">
+          <h2 id="bag-title">Your bag</h2>
+          <p id="bag-summary" class="muted">Your bag is empty</p>
+        </div>
+        <p class="muted">Rough weights are fine: the waste bank weighs everything again at drop-off.</p>
+        <form id="bag-form">
+          <div id="bag-rows" class="bag-rows"></div>
+          <div class="row-actions">
+            <button type="submit">Save bag</button>
+            <button type="button" id="bag-clear" class="secondary">Empty</button>
+          </div>
+          <p id="bag-status" class="muted small" role="status"></p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="compare-title">
+        <h2 id="compare-title">Where it pays</h2>
+        <div id="comparison" hidden>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Waste bank</th><th scope="col" class="num">Your bag</th><th scope="col">Next open</th><th scope="col">Won't take</th><th scope="col" class="num">Distance</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="comparison-note" class="muted small"></p>
+        </div>
+        <h3 class="mini">Waste banks in Kampung Lumbung</h3>
+        <ul id="bank-list" class="bank-list"></ul>
+        <h3 class="mini">Your drop-offs</h3>
+        <ul id="dropoff-list" class="dropoffs"></ul>
+        <p id="dropoff-empty" class="muted small"></p>
+      </section>
+    </div>
+
+    <section id="assistant" class="assistant setor-chat" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Setor</h2>
+      <p>Say what you have, such as “3 kg of water bottles, 2 kg of cardboard and a bag of cans”. Setor compares the waste banks and books the one you pick.</p>
+      <p class="assistant-note">Your messages and this page's data go to the AI model in the settings below. Before Setor asks a waste bank's assistant, you see a card and choose. Your name and number go only into the waste bank's own window, never into this chat.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+    </div>
+  </main>
+  <footer class="wrap foot">
+    <p>A demo for the Open Agentic Web Challenge. Kampung Lumbung, its waste banks and bookings are fictional; nothing is booked and no one is paid. The waste banks' prices sit within ranges published by Indonesian news outlets, listed on each bank's page.</p>
+    <p>This site publishes its <a href="agent-manifest.json">agent manifest</a> and <a href="setor_bazaar.network.json">agent network</a>. Each waste bank publishes its own.</p>
+  </footer>
+</body>
+</html>
