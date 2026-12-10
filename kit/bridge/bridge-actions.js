@@ -48,7 +48,7 @@ class BridgeActions {
   static quoteAction() {
     return {
       name: "quote_bag",
-      description: "Price a bag with this waste bank's own prices and rules. Returns each line's value, the items it will not take and why, the total, and how much more the bag would pay clean and sorted. Books nothing.",
+      description: "Price a bag with this waste bank's own prices and rules. Returns each line's value, the items it will not take and why, the total, how much more the bag would pay clean and sorted, the next open days with places and the page link. Books nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -58,7 +58,10 @@ class BridgeActions {
         required: ["items"],
         properties: { items: bagSchema(BankPage.allIds()) },
       },
-      execute: (args) => new BankRules(BANK).quote(args.items),
+      execute: (args) => {
+        const rules = new BankRules(BANK);
+        return BankPage.withDays(rules, rules.quote(args.items));
+      },
     };
   }
 }

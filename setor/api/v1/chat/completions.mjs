@@ -1,5 +1,5 @@
-// Vercel function: POST /api/v1/chat/completions. See ../../proxy-core.mjs.
-import { handle } from "../../proxy-core.mjs";
+// Vercel function: POST /api/v1/chat/completions. See ../../_proxy-core.mjs.
+import { handle } from "../../_proxy-core.mjs";
 
 function ipOf(request) {
   return (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();

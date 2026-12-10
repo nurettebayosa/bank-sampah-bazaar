@@ -23,6 +23,10 @@ const MAX_TOKENS = 4096;
 const WINDOW_MS = 10 * 60 * 1000;
 const PER_WINDOW = 240;
 const hits = new Map();
+// Models that just answered 503 or 429 are skipped for a minute (per instance), so a
+// busy model does not cost every request a wasted round trip.
+const COOLDOWN_MS = 60 * 1000;
+const busyUntil = new Map();
 
 // JSON Schema keywords Gemini's OpenAI-compatible endpoint accepts in tool parameters.
 const SCHEMA_KEYS = new Set(["type", "properties", "required", "items", "enum", "description", "minimum", "maximum", "nullable", "format", "minItems", "maxItems", "title"]);
@@ -184,7 +188,10 @@ export async function handle(request, env, ip = "unknown") {
   if (Array.isArray(body.messages)) {
     body.messages = body.messages.map(addSignatures);
   }
-  const order = [first, ...MODELS.filter((model) => model !== first)];
+  const now = Date.now();
+  const all = [first, ...MODELS.filter((model) => model !== first)];
+  const ready = all.filter((model) => (busyUntil.get(model) || 0) <= now);
+  const order = ready.length ? [...ready, ...all.filter((model) => !ready.includes(model))] : all;
   let upstream;
   for (const model of order) {
     upstream = await fetch(UPSTREAM, {
@@ -195,6 +202,7 @@ export async function handle(request, env, ip = "unknown") {
     if (![429, 500, 503, 404].includes(upstream.status)) {
       break;
     }
+    busyUntil.set(model, Date.now() + COOLDOWN_MS);
     console.error("upstream", model, upstream.status, "trying the next model");
     await upstream.body?.cancel();
   }

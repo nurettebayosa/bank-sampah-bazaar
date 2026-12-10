@@ -2,7 +2,7 @@
 //   GEMINI_API_KEY=... node tools/llm_proxy.mjs   (listens on 127.0.0.1:8099, path /v1/...)
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
-import { handle } from "../setor/api/proxy-core.mjs";
+import { handle } from "../setor/api/_proxy-core.mjs";
 
 const env = {
   GEMINI_API_KEY: process.env.GEMINI_API_KEY,

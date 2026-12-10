@@ -120,12 +120,41 @@ export class BankPage {
    * :return: The quote, or {ok: false, reason, field}.
    */
   quoteBag(items) {
-    const quote = this.rules.quote(items);
+    const quote = BankPage.withDays(this.rules, this.rules.quote(items));
     if (quote.ok) {
       this.lastQuote = { items: items.map((item) => ({ id: item.id, kg: item.kg, condition: item.condition ?? "clean" })), total: quote.total, totalText: quote.totalText };
       this.showQuote(items, quote);
     }
     return quote;
+  }
+
+  /**
+   * Add the next open days with places and the page link to a quote, so an assistant
+   * that asks for a quote needs no second read.
+   *
+   * :param rules: The bank's rules.
+   * :param quote: A quote from BankRules.quote.
+   * :return: The quote with nextOpenDays, hours and page.
+   */
+  static withDays(rules, quote) {
+    if (!quote.ok) {
+      return quote;
+    }
+    return {
+      ...quote,
+      nextOpenDays: rules.openDates().filter((day) => day.placesLeft > 0).slice(0, 3),
+      hours: rules.hoursText(),
+      page: BankPage.pageUrl(),
+    };
+  }
+
+  /**
+   * This bank's page, from the module's own address.
+   *
+   * :return: The page URL.
+   */
+  static pageUrl() {
+    return new URL("../index.html", import.meta.url).href.replace(/index\.html$/, "");
   }
 
   /**

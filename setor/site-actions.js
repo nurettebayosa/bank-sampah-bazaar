@@ -58,7 +58,7 @@ class SiteActions {
   static comparisonAction() {
     return {
       name: "show_comparison",
-      description: "Show the waste banks' quotes for the bag as a table on the page, best first. Use only totals and dates the banks' assistants gave in this turn. Returns the table.",
+      description: "Show the waste banks' quotes for the bag on the page, best first. One row for every bank that gave a total in this turn, usually all three. Use only the totals and dates they gave. Returns what the page shows.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -77,7 +77,7 @@ class SiteActions {
                 bank: { type: "string", enum: SetorPage.bankIds(), description: "Waste bank id from website_get_bag_state." },
                 total: { type: "integer", minimum: 0, maximum: 100000000, description: "The bank's total for the bag in whole rupiah, as it gave it." },
                 notTaken: { type: "array", maxItems: 10, items: { type: "string", enum: catalogIds() }, description: "Ids of the kinds from this bag the bank said it will not take. Empty when it takes the whole bag." },
-                nextOpen: { type: "string", maxLength: 60, description: "Its next open day with places, such as Sat 12 Dec 08:00–11:00." },
+                nextOpen: { type: "string", maxLength: 60, description: "The first of its nextOpenDays with places, in English, such as Sat 12 Dec 08:00–11:00. Empty if it gave none." },
               },
             },
           },

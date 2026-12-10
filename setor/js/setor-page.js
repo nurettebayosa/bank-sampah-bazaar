@@ -270,7 +270,7 @@ export class SetorPage {
       const who = this.el("div", "", "slip-who");
       const link = this.el("a", row.name, "slip-name");
       link.href = row.page;
-      who.append(link, this.el("span", `${row.distanceKm} km · next open ${row.nextOpen || "not given"}`, "slip-meta"));
+      who.append(link, this.el("span", row.nextOpen ? `${row.distanceKm} km · next open ${row.nextOpen}` : `${row.distanceKm} km · open days on its page`, "slip-meta"));
       if (row.notTaken) {
         who.append(this.el("span", `Won't take: ${row.notTaken}`, "slip-warn"));
       }
