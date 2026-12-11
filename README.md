@@ -4,6 +4,8 @@ Five small websites, each with its own agent, that let a household find out wher
 
 **Try it:** https://bazaar-setor.vercel.app. No key or sign-up: the site pays for the model.
 
+**Watch it (94 s):** https://youtu.be/t73pP08ZFDE
+
 Say something like *"I have 3 kg of water bottles, 2 kg of cardboard and a bag of drink cans. Where do they pay the most?"*, or the same in Bahasa Indonesia.
 
 | Site | What it is | Its agent network |
