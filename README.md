@@ -66,6 +66,7 @@ A waste bank is one JSON file: name, area, hours, capacity, payout and a price p
 
 ```sh
 git clone https://github.com/cognizant-ai-labs/agentic-web.git ref/agentic-web
+git -C ref/agentic-web checkout 7d99d63   # the runtime these sites were built and tested with
 export SKILL_DIR=ref/agentic-web/skills/agentify-website
 
 cp sites/melati.json sites/mawar.json      # then edit it
