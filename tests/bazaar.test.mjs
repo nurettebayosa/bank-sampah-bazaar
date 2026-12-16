@@ -301,3 +301,19 @@ test("Setor keeps the terms on the page and judges the offers on show again", as
   assert.equal(page.showComparison([{ bank: "berkah", total: 1, notTaken: [], nextOpenDate: "13-12-2026" }]).ok, false);
   assert.equal(page.setTerms({}).comparison.best, "lestari");
 });
+
+test("today's window is not offered or booked once it has closed", async () => {
+  const { BankRules } = await load("melati", "js/bank-rules.js");
+  const { BANK } = await load("melati", "js/bank-data.js");
+  // Melati opens Wednesdays 15:30–17:30. Wednesday 16 Dec at 21:21 in Jakarta: closed for today.
+  const evening = new BankRules(BANK, () => new Date("2026-12-16T14:21:00Z"));
+  assert.ok(!evening.openDates().some((day) => day.date === "2026-12-16"));
+  assert.equal(evening.placesLeft("2026-12-16"), 0);
+  const bag = [{ id: "cardboard", kg: 4, condition: "clean" }];
+  const late = evening.checkBooking({ date: "2026-12-16", items: bag, name: "Siti", phone: "081234567890" });
+  assert.equal(late.ok, false);
+  assert.match(late.reason, /closed at 17:30/);
+  // The same Wednesday at 10:00 in Jakarta: still bookable.
+  const morning = new BankRules(BANK, () => new Date("2026-12-16T03:00:00Z"));
+  assert.ok(morning.openDates().some((day) => day.date === "2026-12-16"));
+});

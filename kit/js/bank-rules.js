@@ -28,6 +28,21 @@ export function todayIn(now = new Date()) {
 }
 
 /**
+ * The time of day in the bank's time zone.
+ *
+ * :param now: The moment to use, for tests. Defaults to now.
+ * :return: The time as HH:MM, 24-hour.
+ */
+export function timeIn(now = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
+/**
  * Add days to a YYYY-MM-DD date.
  *
  * :param date: The date.
@@ -155,6 +170,18 @@ export class BankRules {
   }
 
   /**
+   * Whether a date's window has already closed: today, once the bank's clock is past its
+   * closing time. A closed window is never offered or booked.
+   *
+   * :param date: YYYY-MM-DD.
+   * :param window: The day's window {start, end}.
+   * :return: True when it has closed.
+   */
+  windowOver(date, window) {
+    return date === this.today() && timeIn(this.now()) >= window.end;
+  }
+
+  /**
    * How many drop-offs other members booked on a date before this visit. The same for
    * every visitor, so a stranger's booking does not look like a free place.
    *
@@ -173,7 +200,8 @@ export class BankRules {
    * :return: Places left, 0 when full or closed.
    */
   placesLeft(date) {
-    if (!this.windowOn(date)) {
+    const window = this.windowOn(date);
+    if (!window || this.windowOver(date, window)) {
       return 0;
     }
     const mine = this.bookings.filter((booking) => booking.date === date).length;
@@ -191,7 +219,7 @@ export class BankRules {
     for (let offset = 0; offset <= this.bank.bookAheadDays; offset += 1) {
       const date = addDays(today, offset);
       const window = this.windowOn(date);
-      if (window) {
+      if (window && !this.windowOver(date, window)) {
         dates.push({
           date,
           weekday: weekdayName(date),
@@ -300,6 +328,9 @@ export class BankRules {
     const window = this.windowOn(args.date);
     if (!window) {
       return { ok: false, reason: `${this.bank.name} is closed on ${weekdayName(args.date)} ${args.date}. ${this.hoursText()}`, field: "date" };
+    }
+    if (this.windowOver(args.date, window)) {
+      return { ok: false, reason: `Today's drop-off window at ${this.bank.name} closed at ${window.end}. Pick another open day.`, field: "date" };
     }
     if (this.placesLeft(args.date) < 1) {
       return { ok: false, reason: `${args.date} is fully booked. Pick another open day.`, field: "date" };

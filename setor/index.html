@@ -22,7 +22,8 @@
   <main id="main">
     <section class="hero wrap">
       <h1>Your sorted bottles, cans and cardboard are worth money. Setor finds out where they're worth the most.</h1>
-      <p class="lead">Every waste bank (<i>bank sampah</i>) sets its own prices and keeps them on its own site. Setor's assistant asks each one's own assistant, but only after you say yes, and books your drop-off in that bank's window. Nothing goes through a central server.</p>
+      <p class="hero-cta"><a class="button-link" href="#assistant">Ask Setor what your bag is worth</a></p>
+      <p class="lead">Every waste bank (<i>bank sampah</i>) sets its own prices and keeps them on its own site. Setor's assistant asks each one's own assistant, but only after you say yes, and books your drop-off in that bank's window. No central database holds the prices.</p>
     </section>
 
     <div class="wrap setor-grid">
@@ -83,8 +84,11 @@
     <section id="assistant" class="assistant setor-chat" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask Setor</h2>
       <p>Say what you have, such as “3 kg of water bottles, 2 kg of cardboard and a bag of cans”. Setor compares the waste banks and books the one you pick.</p>
-      <p class="assistant-note">Your messages and this page's data go to the AI model in the settings below. Before Setor asks a waste bank's assistant, you see a card and choose. Your name and number go only into the waste bank's own window, never into this chat. Totals come from each waste bank's own price rules, not from the AI.</p>
-      <p class="assistant-note">It starts on a small free model this demo pays for, with a daily limit. In AI model settings you can connect Otari or add your own key instead: you pick the model and pay only for what you use.</p>
+      <details class="assistant-note sent-where">
+        <summary>What is sent where</summary>
+        <p>Your messages and this page's data go to the AI model in the settings below. Before Setor asks a waste bank's assistant, you see a card and choose. Your name and number go only into the waste bank's own window, never into this chat. Each total is worked out by the waste bank's own price rules, not by the AI.</p>
+        <p>It starts on a small free model this demo pays for, with a daily limit. In AI model settings you can connect Otari or add your own key instead: you pick the model and pay only for what you use.</p>
+      </details>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>

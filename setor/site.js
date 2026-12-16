@@ -48,6 +48,8 @@ export class AssistantMount {
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";
+      // Good news needs no room on screen: screen readers still hear it.
+      status.classList.toggle("quiet", !needsKey);
       if (!needsKey) {
         AssistantMount.greet();
       }

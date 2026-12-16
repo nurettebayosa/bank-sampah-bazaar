@@ -30,7 +30,7 @@ A central app that collects every bank's prices would fix the lookup, but it wou
 2. For each waste bank it shows a **consent card** with the exact question it will send. Nothing leaves until you allow it.
 3. **Each bank's own agent** prices the bag with that bank's rules: its prices, its lower rate for mixed loads, kinds it refuses, minimum weights. It also gives its next open days with places left.
 4. Setor puts the answers on the page as receipts, best first, with a **Pays most** stamp and the difference in rupiah.
-5. **Your terms.** Say *"I'm walking, nothing over 1.5 km, and I need it done by Sunday"* and Setor keeps those terms on the page. Plain code on Setor's page (an arbiter, not the AI) checks every offer against them. It marks the best offer that fits, and says why the others miss: *"Lestari pays more, but it is 2.3 km away."* The terms never leave the page, so no bank can pitch its offer to your floor.
+5. **Your terms.** Say *"I'm walking, nothing over 1.5 km, and I need it done by Sunday"* and Setor keeps those terms on the page. Plain code on Setor's page (an arbiter, not the AI) checks every offer against them. It marks the best offer that fits, and says why the others miss: *"Lestari pays more, but it is 2.3 km away."* The terms are never put in a request to a bank (you see each request on its card before it goes), so no bank can pitch its offer to your floor.
 6. You say which bank to book. Setor asks that bank, the bank opens **its own booking window**, and you type your name and number there. Setor's chat gets the booking code, never your details.
 7. A neighbourhood bank's agent can in turn ask the **main waste bank (induk)** what it pays: one agent web calling another, two levels deep.
 
