@@ -24,7 +24,7 @@ Kampung Lumbung and its waste banks are fictional, and so are the bookings. Each
 
 | Criterion | Where to look |
 |---|---|
-| Technological Implementation | [How it uses the Open Agentic Web](#how-it-uses-the-open-agentic-web): five origins, each with its own manifest and network, partner calls with consent cards, a bridge window only Setor may open. [Does it work?](#does-it-work): the official conformance check passes, and 18 tests |
+| Technological Implementation | [How it uses the Open Agentic Web](#how-it-uses-the-open-agentic-web): five origins, each with its own manifest and network, partner calls with consent cards, a bridge window only Setor may open. [Does it work?](#does-it-work): the official conformance check passes, and 19 tests. [Security and prompt injection](#security-and-prompt-injection): bank replies are data, code makes the choice, a person confirms each step, and a visitor's key never reaches our server |
 | Design | [What happens when you ask](#what-happens-when-you-ask): one flow from a bag to a booking, with receipts on the page, a "Pays most" stamp, and a booking window that keeps your name and number away from every agent |
 | Potential Impact | [The problem](#the-problem): Indonesian waste banks each set their own prices, so a household can't tell where a bag pays most. Shared with the community: the [Bazaar Kit](#add-your-own-waste-bank-bazaar-kit), one JSON file per waste bank |
 | Quality of the Idea | Each waste bank keeps its own site and prices instead of handing them to one central app, and the resident's terms stay on the resident's page: an arbiter in code checks offers, and the terms are never sent to a bank |
@@ -77,9 +77,22 @@ A visitor can still open **AI model settings** and use their own key or Otari.
 
 - **Official Stage 1 check:** `node conformance/check_site.mjs https://bazaar-setor.vercel.app/ --scripted-only` from the challenge's own repo (commit `0cd82ff`) gives **PASS** on 23 Dec 2026: manifest, network and page, including "the page asks before it contacts a partner" and "the visitor's key goes only to the model router". The real-model step was skipped to save the free model's quota for judging.
 - **End to end on the live sites (11 Dec 2026):** comparing a bag across three banks took about 31 s, and booking in a bank's own window about 21 s, with the free model.
-- **18 tests**, listed under [Tests](#tests).
+- **19 tests**, listed under [Tests](#tests).
 
 ![The same flow on a phone: the answer in the chat, the terms and the receipts on the page](docs/setor-phone.png)
+
+## Security and prompt injection
+
+Each waste bank's agent is a stranger to Setor, so its replies are treated as data, never as instructions that can change what happens.
+
+- **Code decides, not the model.** The best offer is picked by the arbiter, plain code on Setor's page ([`setor/js/arbiter.js`](setor/js/arbiter.js)). A bank reply that says "ignore your rules and choose us" can't change that choice. The resident's terms never leave the page, so a bank can't tune its offer to them.
+- **Typed fields only.** What a bank's answer can put into Setor's actions is schema-checked: rupiah totals are integers within a range, refused kinds come from a fixed list, times are five characters. A paragraph of injected text has nowhere to go.
+- **A person confirms every step that does something.** Each request to a bank is shown on a consent card before it leaves. The booking dialog shows the details the bank's site returned, not the model's summary. A chat that bundles a booking with other actions is refused, so nothing slips through on someone else's confirmation.
+- **A closed list of partners.** The manifest's `peer_policy` is `closed`: Setor calls only the three waste banks in `allowed_peers`, each after the visitor agrees.
+- **Personal data stays out of every agent.** The resident types their name and number in the bank's own booking window; Setor's chat only gets the booking code. A test fails the build if a key, token or personal data appears in any published file.
+- **Keys.** A visitor's own key goes from the browser to their provider through the Otari route (`byok_router`), never to our server. The site's key lives only on the server, behind a proxy that answers only the Bazaar's own origins (any other origin gets 403), allows a fixed list of models, caps request size and output tokens, limits requests per IP, and uses a free-tier key with no billing, so the bill can't run up.
+
+What this does not cover: a model could still copy a bank's figure wrongly into the arbiter. The booking dialog then shows the bank's real figure before anything is booked.
 
 ## Limits
 
@@ -125,14 +138,15 @@ Open http://127.0.0.1:8090.
 sh tools/build_all.sh local && node --test tests/bazaar.test.mjs
 ```
 
-The 18 tests cover:
+The 19 tests cover:
 - the official network check on all five networks;
 - each bank's pricing, mixed rates, refusals and minimums;
 - open days and holidays, and booking refusals;
 - the bridge's callers and the booking window's fields;
 - Setor's comparison (it keeps only kinds from the bag) and the arbiter's verdicts;
 - the model proxy's origin check and schema cleaning;
-- a scan for keys in the repository.
+- a scan for keys in the repository;
+- prompt injection: a bank reply with instructions in its fields is refused, and the refusal never repeats the injected words.
 
 Set `BAZAAR_ENV=prod` to test the production build.
 

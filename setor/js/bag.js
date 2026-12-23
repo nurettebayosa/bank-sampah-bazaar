@@ -73,7 +73,7 @@ export class BagStore {
     for (const item of items) {
       const kind = kindOf(item.id);
       if (!kind) {
-        return { ok: false, reason: `"${item.id}" is not a kind of recyclable this site knows.` };
+        return { ok: false, reason: "One of the kinds is not a recyclable this site knows. Use the ids from its price list." };
       }
       if (seen.has(item.id)) {
         return { ok: false, reason: `${kind.name} is listed twice. Add the weights together.` };

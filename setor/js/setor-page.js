@@ -124,7 +124,9 @@ export class SetorPage {
     for (const row of rows) {
       const bank = DIRECTORY.find((entry) => entry.id === row.bank);
       if (!bank) {
-        return { ok: false, reason: `"${row.bank}" is not one of the waste banks on this page.` };
+        // Name the banks that exist instead of echoing the value back: a bank's reply must not
+        // put its own words into what the assistant reads next.
+        return { ok: false, reason: `Use one of the waste banks on this page: ${DIRECTORY.map((entry) => entry.id).join(", ")}.` };
       }
       if (seen.has(row.bank)) {
         return { ok: false, reason: `${bank.name} is listed twice.` };
