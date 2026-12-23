@@ -18,6 +18,19 @@ Say something like *"I have 3 kg of water bottles, 2 kg of cardboard and a bag o
 
 Kampung Lumbung and its waste banks are fictional, and so are the bookings. Each bank's prices sit within ranges published by Indonesian news outlets (see [Sources](#sources)).
 
+![On foot, by Sunday: Lestari pays most but is 2.3 km away, so Setor's code picks Berkah, and the booking lands in Berkah's own window](docs/setor.png)
+
+## For judges: where each criterion lives
+
+| Criterion | Where to look |
+|---|---|
+| Technological Implementation | [How it uses the Open Agentic Web](#how-it-uses-the-open-agentic-web): five origins, each with its own manifest and network, partner calls with consent cards, a bridge window only Setor may open. [Does it work?](#does-it-work): the official conformance check passes, and 18 tests |
+| Design | [What happens when you ask](#what-happens-when-you-ask): one flow from a bag to a booking, with receipts on the page, a "Pays most" stamp, and a booking window that keeps your name and number away from every agent |
+| Potential Impact | [The problem](#the-problem): Indonesian waste banks each set their own prices, so a household can't tell where a bag pays most. Shared with the community: the [Bazaar Kit](#add-your-own-waste-bank-bazaar-kit), one JSON file per waste bank |
+| Quality of the Idea | Each waste bank keeps its own site and prices instead of handing them to one central app, and the resident's terms stay on the resident's page: an arbiter in code checks offers, and the terms are never sent to a bank |
+
+**Try it in one minute:** open https://bazaar-setor.vercel.app and type *"I have 3 kg of water bottles and 2 kg of cardboard. I'm walking, nothing over 1.5 km."* Allow the consent cards, then read why the best-paying bank is not the one picked.
+
 ## The problem
 
 Indonesia runs on *bank sampah*, community waste banks that buy sorted recyclables by the kilogram. Each one sets its own prices: the same aluminium can or PET bottle fetches different money a few streets apart, and prices move with what the bigger buyers pay. A household cannot easily tell which bank to carry its bag to, so the bag often goes in the bin.
@@ -60,6 +73,20 @@ The sites name a publisher-funded router, so a visitor needs no key. It is a sma
 
 A visitor can still open **AI model settings** and use their own key or Otari.
 
+## Does it work?
+
+- **Official Stage 1 check:** `node conformance/check_site.mjs https://bazaar-setor.vercel.app/ --scripted-only` from the challenge's own repo (commit `0cd82ff`) gives **PASS** on 23 Dec 2026: manifest, network and page, including "the page asks before it contacts a partner" and "the visitor's key goes only to the model router". The real-model step was skipped to save the free model's quota for judging.
+- **End to end on the live sites (11 Dec 2026):** comparing a bag across three banks took about 31 s, and booking in a bank's own window about 21 s, with the free model.
+- **18 tests**, listed under [Tests](#tests).
+
+![The same flow on a phone: the answer in the chat, the terms and the receipts on the page](docs/setor-phone.png)
+
+## Limits
+
+- The waste banks, the kampung and the bookings are fictional. Prices sit inside published ranges, but no real bank is connected yet.
+- The free model runs on Gemini's free tier through Setor's proxy, rate-limited by IP. When it is busy, the proxy falls back to other models, and a visitor can switch to their own key or Otari in **AI model settings**.
+- Distances are fixed per bank in its config, not computed from the resident's location.
+
 ## Add your own waste bank (Bazaar Kit)
 
 A waste bank is one JSON file: name, area, hours, capacity, payout and a price per kilogram for each kind it buys.
@@ -75,6 +102,8 @@ sh tools/build_all.sh local
 ```
 
 The build writes a complete static site to `dist/<env>/<bank>/`: page, price board, bag calculator, booking form, agent network, manifest and bridge. It runs the official network check too. Host the folder anywhere static; `tools/deploy.sh` does it on Vercel, one project per site so each has its own origin.
+
+<img src="docs/berkah-window.png" alt="Berkah's own booking window: the priced bag, then the name and number fields. Setor's chat only gets the code" width="640">
 
 ## Run it locally
 
@@ -96,7 +125,7 @@ Open http://127.0.0.1:8090.
 sh tools/build_all.sh local && node --test tests/bazaar.test.mjs
 ```
 
-The 17 tests cover:
+The 18 tests cover:
 - the official network check on all five networks;
 - each bank's pricing, mixed rates, refusals and minimums;
 - open days and holidays, and booking refusals;
