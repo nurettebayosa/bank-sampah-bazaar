@@ -369,6 +369,8 @@ export function vercel(name) {
     headers: [
       ...open.map((source) => ({ source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] })),
       { source: "/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] },
+      // The site itself is never framed (clickjacking); only bridge/ is, by the partner sites its manifest names.
+      ...["/", "/index.html"].map((source) => ({ source, headers: [{ key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }] })),
       { source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
     ],
   };
