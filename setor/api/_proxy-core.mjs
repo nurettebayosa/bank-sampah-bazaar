@@ -174,6 +174,7 @@ export async function handle(request, env, ip = "unknown") {
   let body;
   try {
     body = JSON.parse(text);
+    if (!body || typeof body !== "object") throw new TypeError("not an object");
   } catch {
     return fail(400, "The request body is not JSON.", origin, env);
   }
