@@ -3,7 +3,7 @@
 // actions both call the methods of SetorPage.
 import { Arbiter, shortDate } from "./arbiter.js";
 import { BagStore, todayIn } from "./bag.js";
-import { CATALOG, kindOf } from "./catalog.js";
+import { CATALOG, kindOf, lowerFirst } from "./catalog.js";
 import { DIRECTORY } from "./setor-data.js";
 
 /**
@@ -16,6 +16,16 @@ export function rupiah(amount) {
   return `Rp ${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
+/** The kinds on the tap-to-fill bag, with a small drawing each. The full list is in "Your bag". */
+const QUICK = [
+  ["pet_clear", "Bottles", "M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3ZM7 12h10M7 16h10"],
+  ["aluminium_cans", "Cans", "M8 3h8l2 3v12l-2 3H8l-2-3V6ZM6 6h12M6 18h12"],
+  ["cardboard", "Cardboard", "M3 8l9-4 9 4v9l-9 4-9-4ZM3 8l9 4 9-4M12 12v9"],
+  ["cups_pp", "Cups", "M5 6h14l-2 15H7ZM4 6h16M13 6l2-4"],
+  ["newspaper", "Newspaper", "M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2ZM17 9h3v10a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"],
+  ["iron", "Scrap iron", "M8 3h8l5 9-5 9H8l-5-9ZM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z"],
+];
+
 export class SetorPage {
   /**
    * :param doc: The document, or null in tests.
@@ -24,6 +34,36 @@ export class SetorPage {
   constructor(doc, store) {
     this.doc = doc;
     this.store = store;
+    // The resident's guess. It stays on the page: neither the assistant nor a bank is told.
+    this.guess = null;
+  }
+
+  /**
+   * How the guess did, once every waste bank has answered.
+   *
+   * :return: The sentence, or "" while there is no guess or not all the banks answered.
+   */
+  guessText() {
+    const rows = this.store.comparison?.rows ?? [];
+    const picked = rows.find((row) => row.bank === this.guess);
+    if (!picked || rows.length < DIRECTORY.length) {
+      return "";
+    }
+    const top = rows.reduce((best, row) => (row.total > best.total ? row : best));
+    return picked.total === top.total
+      ? `You guessed it: nobody pays more than ${picked.name}.`
+      : `You guessed ${picked.name}. ${top.name} pays ${rupiah(top.total - picked.total)} more for the same bag.`;
+  }
+
+  /**
+   * The request the "Ask all three banks" button sends for the bag on the page.
+   *
+   * :return: Plain words, such as "I have 3 kg of clear PET bottles. Where ...?".
+   */
+  askText() {
+    const parts = this.store.describe().map((item) => `${item.kg} kg of ${item.condition === "mixed" ? "mixed or dirty " : ""}${lowerFirst(item.name)}`);
+    const last = parts.pop();
+    return `I have ${parts.length ? `${parts.join(", ")} and ` : ""}${last}. Ask all three waste banks: where does it pay most?`;
   }
 
   /**
@@ -198,6 +238,7 @@ export class SetorPage {
   // ----- Rendering. Nothing below runs without a document. -----
 
   render() {
+    this.renderPlay();
     this.renderBagForm();
     this.renderBag();
     this.renderBanks();
@@ -234,6 +275,94 @@ export class SetorPage {
       node.className = className;
     }
     return node;
+  }
+
+  renderPlay() {
+    const kinds = this.doc.querySelector("#play-kinds");
+    for (const [id, name, path] of QUICK) {
+      const button = this.el("button", "", "kind");
+      button.type = "button";
+      button.dataset.id = id;
+      const svg = this.doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const line = this.doc.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", path);
+      svg.append(line);
+      button.append(svg, this.el("span", name, "kind-name"), this.el("span", "", "kind-kg"));
+      button.addEventListener("click", () => this.onTap(id, svg));
+      kinds.append(button);
+    }
+    const banks = this.doc.querySelector("#play-banks");
+    for (const bank of DIRECTORY) {
+      const label = this.el("label", "", "guess");
+      label.style.setProperty("--bank", bank.theme);
+      const radio = this.el("input");
+      Object.assign(radio, { type: "radio", name: "guess", value: bank.id });
+      radio.addEventListener("change", () => {
+        this.guess = bank.id;
+        this.renderComparison();
+      });
+      label.append(radio, this.el("span", bank.name.replace("Bank Sampah ", ""), "guess-name"), this.el("span", `${bank.distanceKm} km`, "guess-km"));
+      banks.append(label);
+    }
+    this.doc.querySelector("#play-ask").addEventListener("click", () => this.onAsk());
+    this.doc.querySelector("#play-empty").addEventListener("click", () => {
+      this.setBag([]);
+      this.text("#play-status", "Bag emptied.");
+    });
+  }
+
+  /** Add one kilogram of a kind, and drop its drawing into the sack. */
+  onTap(id, drawing) {
+    const items = this.store.items.map((item) => ({ ...item }));
+    const item = items.find((entry) => entry.id === id);
+    if (item) {
+      item.kg += 1;
+    } else {
+      items.push({ id, kg: 1, condition: "clean" });
+    }
+    const result = this.setBag(items);
+    this.text("#play-status", result.ok ? "" : result.reason);
+    const sack = this.doc.querySelector("#sack");
+    if (!result.ok || !sack.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const from = drawing.getBoundingClientRect();
+    const to = sack.getBoundingClientRect();
+    const copy = drawing.cloneNode(true);
+    copy.classList.add("falling");
+    Object.assign(copy.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    this.doc.body.append(copy);
+    const x = to.left + to.width / 2 - from.left - from.width / 2;
+    const y = to.top + to.height * 0.16 - from.top;
+    copy.animate([
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${x * 0.55}px, ${y - 40}px) rotate(25deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${x}px, ${y}px) rotate(70deg) scale(0.6)`, opacity: 0 },
+    ], { duration: 380, easing: "ease-in" }).finished.finally(() => copy.remove());
+    sack.animate([{ transform: "none" }, { transform: "scale(1.07, 0.93)" }, { transform: "none" }], { duration: 220, delay: 320, easing: "ease-out" });
+  }
+
+  /** Put the request in the chat and send it, as if the resident had typed it. */
+  onAsk() {
+    if (!this.store.items.length) {
+      this.text("#play-status", "Tap something into the bag first.");
+      this.doc.querySelector("#play-kinds button").focus();
+      return;
+    }
+    const input = this.doc.querySelector("#ns-input");
+    const send = this.doc.querySelector("#ns-send");
+    if (!input || !send || send.disabled) {
+      this.text("#play-status", "The assistant is still loading or busy. Try again in a moment.");
+      return;
+    }
+    input.value = this.askText();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    send.click();
+    this.text("#play-status", "Asked. Allow each bank's card in the chat to get its price.");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.doc.querySelector("#assistant").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   }
 
   renderBagForm() {
@@ -273,6 +402,13 @@ export class SetorPage {
       input.closest(".bag-row").classList.toggle("has-weight", Boolean(item));
     }
     const total = this.store.items.reduce((sum, item) => sum + item.kg, 0);
+    for (const button of this.doc.querySelectorAll("#play-kinds .kind")) {
+      const item = this.store.items.find((entry) => entry.id === button.dataset.id);
+      button.classList.toggle("in-bag", Boolean(item));
+      button.querySelector(".kind-kg").textContent = item ? `${item.kg} kg` : "+1 kg";
+    }
+    this.text("#sack-kg", `${Math.round(total * 10) / 10} kg`);
+    this.doc.querySelector("#sack").style.setProperty("--full", String(Math.min(total / 8, 1)));
     this.text("#bag-summary", this.store.items.length
       ? `${Math.round(total * 10) / 10} kg in ${this.store.items.length} kind${this.store.items.length > 1 ? "s" : ""}`
       : "Your bag is empty");
@@ -360,6 +496,9 @@ export class SetorPage {
     const box = this.doc.querySelector("#comparison");
     const comparison = this.judged();
     box.hidden = !comparison;
+    const guess = this.guessText();
+    this.text("#guess-result", guess);
+    this.doc.querySelector("#guess-result").hidden = !guess;
     if (!comparison) {
       return;
     }

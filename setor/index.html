@@ -20,10 +20,36 @@
     </div>
   </header>
   <main id="main">
-    <section class="hero wrap">
-      <h1>Your sorted bottles, cans and cardboard are worth money. Setor finds out where they're worth the most.</h1>
-      <p class="hero-cta"><a class="button-link" href="#assistant">Ask Setor what your bag is worth</a></p>
-      <p class="lead">Every waste bank (<i>bank sampah</i>) sets its own prices and keeps them on its own site. Setor's assistant asks each one's own assistant, but only after you say yes, and books your drop-off in that bank's window. No central database holds the prices.</p>
+    <section class="hero play wrap" aria-labelledby="play-title">
+      <div class="play-say">
+        <h1 id="play-title">One kilo of aluminium: Rp&nbsp;4.500 at one waste bank, <em>Rp&nbsp;10.500</em> at another.</h1>
+        <p class="lead">More than double, in the same Indonesian district, according to <a href="https://eprints.poltekkesjogja.ac.id/23841/">a 2026 study</a>. Each waste bank (<i>bank sampah</i>) sets its own prices, and there is no one place to compare them. So Setor asks each bank's own assistant, once you say yes.</p>
+      </div>
+      <div class="play-bag" id="play">
+        <ol class="play-steps">
+          <li>
+            <p class="play-step" id="play-fill">Fill the bag <span class="muted">1 kg a tap</span></p>
+            <div class="play-row">
+              <div class="play-kinds" id="play-kinds" role="group" aria-labelledby="play-fill"></div>
+              <div class="sack" id="sack" aria-hidden="true">
+                <svg viewBox="0 0 120 130"><path class="sack-body" d="M28 34C14 58 6 84 10 106c2 12 12 18 50 18s48-6 50-18c4-22-4-48-18-72Z"/><path class="sack-neck" d="M28 34c10 6 54 6 64 0l8-20c-8 5-16-3-24 1s-16-5-24 0-20-5-32-1Z"/><path class="sack-tie" d="M27 34c12 7 54 7 66 0"/></svg>
+                <span class="sack-kg" id="sack-kg">0 kg</span>
+              </div>
+            </div>
+          </li>
+          <li>
+            <fieldset class="play-guess">
+              <legend class="play-step">Guess who pays most</legend>
+              <div id="play-banks" class="play-banks"></div>
+            </fieldset>
+          </li>
+        </ol>
+        <div class="play-go">
+          <button type="button" id="play-ask">Ask all three banks</button>
+          <button type="button" id="play-empty" class="link-button">Empty the bag</button>
+        </div>
+        <p id="play-status" class="small" role="status"></p>
+      </div>
     </section>
 
     <div class="wrap setor-grid">
@@ -34,6 +60,8 @@
           <p id="bag-summary" class="muted">Your bag is empty</p>
         </div>
         <p class="muted">Rough weights are fine: the waste bank weighs everything again at drop-off.</p>
+        <details class="bag-exact">
+        <summary>Set exact weights, more kinds, or mixed and dirty</summary>
         <form id="bag-form">
           <div id="bag-rows" class="bag-rows"></div>
           <div class="row-actions">
@@ -42,6 +70,7 @@
           </div>
           <p id="bag-status" class="muted small" role="status"></p>
         </form>
+        </details>
       </section>
 
       <section class="card" aria-labelledby="compare-title">
@@ -70,6 +99,7 @@
           </fieldset>
         </form>
         <div id="comparison" hidden>
+          <p id="guess-result" class="guess-result" hidden></p>
           <ol id="comparison-list" class="slips"></ol>
           <p id="comparison-note" class="muted small"></p>
         </div>

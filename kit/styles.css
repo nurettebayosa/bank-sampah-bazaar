@@ -384,3 +384,48 @@ tr.best td.num:first-of-type { font-family: var(--display); font-weight: 800; fo
 .slip-total { font-family: var(--display); font-weight: 800; font-size: 1.375rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .slip.best .slip-total { font-size: 1.75rem; }
 .slip .badge { margin-left: 0; animation: stamp 420ms 360ms var(--ease-out) both; }
+
+/* ---------- Setor's first screen: fill a bag, guess, ask ---------- */
+.setor .play { align-items: center; gap: var(--s5) var(--s7); }
+.setor .play h1 { max-width: 18ch; font-size: clamp(2rem, 1.1rem + 2.9vw, 3.25rem); }
+.play h1 em { font-style: normal; white-space: nowrap; background: linear-gradient(transparent 62%, var(--marigold) 62% 92%, transparent 92%); }
+.setor .play .lead { margin-top: var(--s4); max-width: 46ch; font-size: 1.0625rem; }
+.play-bag { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s5); min-width: 0; }
+.play-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.play-step { margin: 0 0 var(--s2); padding: 0; font-family: var(--display); font-weight: 700; font-size: 1.125rem; }
+.play-step .muted { font: 400 0.875rem var(--body); margin-left: var(--s1); }
+.play-row { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: var(--s4); align-items: center; }
+.play-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.kind { display: grid; justify-items: center; gap: 2px; min-height: 88px; padding: var(--s2); border: 1px solid var(--edge); border-radius: 12px; background: #fff; color: var(--ink); font-size: 0.875rem; }
+.kind:hover { background: color-mix(in srgb, var(--brand) 7%, white); }
+.kind.in-bag { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, white); }
+.kind svg, .falling { width: 28px; height: 28px; fill: none; stroke: var(--brand); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.kind-kg { font-size: 0.8125rem; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.in-bag .kind-kg { font-weight: 700; color: var(--brand); }
+.falling { position: fixed; z-index: 20; pointer-events: none; }
+.sack { position: relative; width: 124px; transform-origin: 50% 100%; }
+.sack svg { display: block; width: 100%; transform: scale(calc(0.84 + 0.16 * var(--full, 0))); transform-origin: 50% 100%; transition: transform 220ms var(--ease-out); }
+.sack-body, .sack-neck { fill: #d8b98a; stroke: #7a5a2c; stroke-width: 2; stroke-linejoin: round; }
+.sack-neck { fill: #e6cda5; }
+.sack-tie { fill: none; stroke: var(--brand); stroke-width: 5; stroke-linecap: round; }
+.sack-kg { position: absolute; inset: auto 0 22%; text-align: center; font-family: var(--display); font-weight: 800; font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+.play-guess { border: 0; margin: 0; padding: 0; min-width: 0; }
+.play-banks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.guess { position: relative; display: grid; min-height: 56px; align-content: center; padding: var(--s2) var(--s3); border: 1px solid var(--edge); border-radius: 12px; background: #fff; cursor: pointer; }
+.guess input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
+.guess-name { font-weight: 700; color: var(--bank); }
+.guess-km { font-size: 0.8125rem; font-weight: 400; color: var(--ink-soft); }
+.guess:has(:checked) { border-color: var(--bank); background: color-mix(in srgb, var(--bank) 10%, white); box-shadow: inset 0 0 0 1px var(--bank); }
+.guess:has(:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.play-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+#play-status { margin: var(--s2) 0 0; min-height: 1.5em; }
+.guess-result { margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: 12px; background: var(--brand); color: #fff; font-weight: 600; }
+.bag-exact summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 600; color: var(--brand); }
+@media (min-width: 900px) { .setor .play { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); padding-block: var(--s6); } }
+@media (max-width: 480px) {
+  .play-bag { padding: var(--s4); }
+  .play-row { grid-template-columns: minmax(0, 1fr) 92px; gap: var(--s3); }
+  .sack { width: 92px; }
+  .play-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guess { padding-inline: var(--s2); }
+}

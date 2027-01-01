@@ -339,3 +339,20 @@ test("a bank's reply can't carry instructions onto Setor's page", async () => {
   assert.equal(kept.ok, true);
   assert.ok(!JSON.stringify(kept).includes("book it now"), "free text in notTaken is dropped, only known kinds are shown");
 });
+
+test("the guess is scored only when all three banks answered, and is never told to the assistant", async () => {
+  const { BagStore } = await load("setor", "js/bag.js");
+  const { SetorPage } = await load("setor", "js/setor-page.js");
+  const page = new SetorPage(null, new BagStore(null));
+  page.setBag([{ id: "cardboard", kg: 2, condition: "mixed" }, { id: "aluminium_cans", kg: 1, condition: "clean" }]);
+  assert.equal(page.askText(), "I have 2 kg of mixed or dirty cardboard and 1 kg of aluminium cans. Ask all three waste banks: where does it pay most?");
+  page.guess = "melati";
+  const rows = [{ bank: "melati", total: 17400 }, { bank: "berkah", total: 21600 }, { bank: "lestari", total: 24000 }];
+  page.showComparison(rows.slice(0, 2));
+  assert.equal(page.guessText(), "");
+  page.showComparison(rows);
+  assert.equal(page.guessText(), "You guessed Bank Sampah Melati. Bank Sampah Lestari pays Rp 6.600 more for the same bag.");
+  page.guess = "lestari";
+  assert.match(page.guessText(), /^You guessed it/);
+  assert.ok(!JSON.stringify(page.getState()).includes("guess"));
+});

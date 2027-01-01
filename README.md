@@ -6,7 +6,13 @@ Five small websites, each with its own agent, that let a household find out wher
 
 **Watch it (1:48, narrated in my own voice):** https://youtu.be/7b9VypHILEc
 
-Say something like *"I have 3 kg of water bottles, 2 kg of cardboard and a bag of drink cans. Where do they pay the most?"*, or the same in Bahasa Indonesia.
+**Start with one tap:** fill the bag, guess which waste bank pays most, and press **Ask all three banks**. Each bank's own agent answers after you allow it, and the page shows how far off your guess was. The guess stays on your page: no agent is told.
+
+![Fill the bag, guess who pays most, then ask all three banks](docs/setor-play.png)
+
+The gap is real. [A 2026 study](https://eprints.poltekkesjogja.ac.id/23841/) of two waste banks in Sleman, Indonesia found one paying Rp 4.500 for a kilo of aluminium and the other Rp 10.500.
+
+Or type something like *"I have 3 kg of water bottles, 2 kg of cardboard and a bag of drink cans. Where do they pay the most?"*, or the same in Bahasa Indonesia.
 
 | Site | What it is | Its agent network |
 |---|---|---|
@@ -24,7 +30,7 @@ Kampung Lumbung and its waste banks are fictional, and so are the bookings. Each
 
 | Criterion | Where to look |
 |---|---|
-| Technological Implementation | [How it uses the Open Agentic Web](#how-it-uses-the-open-agentic-web): five origins, each with its own manifest and network, partner calls with consent cards, a bridge window only Setor may open. [Does it work?](#does-it-work): the official conformance check passes, and 19 tests. [Security and prompt injection](#security-and-prompt-injection): bank replies are data, code makes the choice, a person confirms each step, and a visitor's key never reaches our server |
+| Technological Implementation | [How it uses the Open Agentic Web](#how-it-uses-the-open-agentic-web): five origins, each with its own manifest and network, partner calls with consent cards, a bridge window only Setor may open. [Does it work?](#does-it-work): the official conformance check passes, and 20 tests. [Security and prompt injection](#security-and-prompt-injection): bank replies are data, code makes the choice, a person confirms each step, and a visitor's key never reaches our server |
 | Design | [What happens when you ask](#what-happens-when-you-ask): one flow from a bag to a booking, with receipts on the page, a "Pays most" stamp, and a booking window that keeps your name and number away from every agent |
 | Potential Impact | [The problem](#the-problem): Indonesian waste banks each set their own prices, so a household can't tell where a bag pays most. Shared with the community: the [Bazaar Kit](#add-your-own-waste-bank-bazaar-kit), one JSON file per waste bank |
 | Quality of the Idea | Each waste bank keeps its own site and prices instead of handing them to one central app, and the resident's terms stay on the resident's page: an arbiter in code checks offers, and the terms are never sent to a bank |
